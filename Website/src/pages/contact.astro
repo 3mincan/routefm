@@ -1,6 +1,47 @@
 ---
 import Base from '../layouts/Base.astro';
 import { site } from '../site';
+
+/** Redsoft's other products, with their stores where they are out. */
+const products = [
+  {
+    name: 'Redsoft',
+    url: 'https://redsoft.uk',
+    body: 'The UK studio behind RouteFM, building Shopify stores, web apps, cloud systems and growth campaigns.',
+    stores: [],
+  },
+  {
+    name: 'CallMeUp',
+    url: 'https://callmeup.org',
+    body: 'Wake-up calls by phone: a real call at the time you pick, with a short AI conversation until you’re up.',
+    stores: [
+      { label: 'App Store', href: 'https://apps.apple.com/app/callmeup-ai-wake-up-calls/id6809960857' },
+      { label: 'Google Play', href: 'https://play.google.com/store/apps/details?id=com.redsoft.callmeup' },
+    ],
+  },
+  {
+    name: 'HexVolt',
+    url: 'https://hexvolt.redsoft.uk',
+    body: 'A free, candy-bright hex puzzle: connect the colours, pop the board, with 77 new levels every week.',
+    stores: [
+      { label: 'App Store', href: 'https://apps.apple.com/app/hexvolt/id6806414265' },
+      { label: 'Google Play', href: 'https://play.google.com/store/apps/details?id=com.redsoft.hexvolt' },
+    ],
+  },
+  {
+    name: 'Shahmate',
+    url: 'https://shahmate.app',
+    body: 'Chess for two on one phone or tablet, face to face, or against the computer at ten levels.',
+    note: 'Out 7 December 2026 on iPhone, iPad and Android',
+    stores: [],
+  },
+  {
+    name: 'Matchweek',
+    url: 'https://matchweek.org',
+    body: 'Pick your clubs across ten leagues and get their fixtures in Google Calendar or any calendar app.',
+    stores: [],
+  },
+];
 ---
 
 <Base title="Contact" description="How to reach the people who make RouteFM: support, bug reports and feature requests, and the source code.">
@@ -32,12 +73,73 @@ import { site } from '../site';
   </section>
 
   <section class="section">
+    <p class="eyebrow centered">From the same team</p>
+    <h2>More from {site.developer}</h2>
+    <div class="cards">
+      {products.map((product) => (
+        <div class="card product">
+          <h3>{product.name}</h3>
+          <p>{product.body}</p>
+          {product.note && <p class="soon">{product.note}</p>}
+          <div class="links">
+            {product.stores.length > 0 && (
+              <div class="stores">
+                {product.stores.map((store) => <a class="store" href={store.href}>{store.label}</a>)}
+              </div>
+            )}
+            <a href={product.url}>{new URL(product.url).host} →</a>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section">
     <p class="note">Before you write: many answers are on the <a href="/support">Support</a> page, including what connecting your iPhone to your Mac without a cable needs.</p>
     <p class="company">{site.company} · <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a></p>
   </section>
 </Base>
 
 <style>
+  .product {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .product .soon {
+    color: var(--amber);
+    font-size: 0.95rem;
+  }
+
+  .product .links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9rem;
+    margin-top: auto;
+    padding-top: 1.25rem;
+    font-weight: 600;
+  }
+
+  .product .stores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .product .store {
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--text);
+    font-size: 0.88rem;
+  }
+
+  .product .store:hover {
+    border-color: var(--text-soft);
+    text-decoration: none;
+  }
+
   .note {
     max-width: 36rem;
     margin: 0 auto;

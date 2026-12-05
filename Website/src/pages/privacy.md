@@ -50,6 +50,10 @@ On iPhone and iPad, if you choose to share analytics with app developers in your
 
 RouteFM doesn’t knowingly collect information from anyone, including children.
 
+## This website
+
+routefm.com has no analytics or cookies of its own. The Buy Me a Coffee button in the corner is loaded from buymeacoffee.com, which handles it under [its own privacy policy](https://www.buymeacoffee.com/privacy-policy).
+
 ## Changes
 
 If this policy changes, we’ll update this page and the date at the top.
