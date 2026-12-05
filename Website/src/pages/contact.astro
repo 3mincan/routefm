@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site';
+---
+
+<Base title="Contact" description="How to reach the people who make RouteFM: support, bug reports and feature requests, and the source code.">
+  <section class="page-hero">
+    <p class="eyebrow">Contact</p>
+    <h1>Talk to us.</h1>
+    <p class="lede">RouteFM is made by a small team at {site.developer}. Real people read every message.</p>
+  </section>
+
+  <section class="section">
+    <div class="cards">
+      <div class="card">
+        <h3>Support</h3>
+        <p>Questions, problems, or anything about your data. We usually reply within two working days.</p>
+        <p>Please include your device, its system version and the RouteFM version.</p>
+        <a class="action" href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>
+      </div>
+      <div class="card">
+        <h3>Bugs and ideas</h3>
+        <p>Found a bug or missing a feature? Open an issue on GitHub, where you can follow what happens to it.</p>
+        <a class="action" href={`${site.github}/issues`}>Open an issue →</a>
+      </div>
+      <div class="card">
+        <h3>Source code</h3>
+        <p>RouteFM is open source under the MIT License. Pull requests are welcome.</p>
+        <a class="action" href={site.github}>RouteFM on GitHub →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="note">Before you write: many answers are on the <a href="/support">Support</a> page, including what connecting your iPhone to your Mac without a cable needs.</p>
+    <p class="company">{site.company} · <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a></p>
+  </section>
+</Base>
+
+<style>
+  .note {
+    max-width: 36rem;
+    margin: 0 auto;
+    color: var(--text-soft);
+    font-size: 1.05rem;
+    text-align: center;
+  }
+
+  .company {
+    margin: 2.5rem 0 0;
+    color: var(--text-soft);
+    font-size: 0.9rem;
+    text-align: center;
+  }
+</style>

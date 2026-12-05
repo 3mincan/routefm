@@ -1,0 +1,16 @@
+project:
+  name: RouteFM device
+  output_dir: marketing
+  device: "iPhone 17 Pro Max - Deep Blue - Portrait"
+  output_size: [1470, 3000]
+
+screenshots:
+  iphone-mac:
+    background:
+      type: transparent
+    content:
+      - type: image
+        asset: "raw/iphone/mac.png"
+        position: ["50%", "50%"]
+        scale: 1.0
+        frame: true

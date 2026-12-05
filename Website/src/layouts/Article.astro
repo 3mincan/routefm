@@ -1,14 +1,19 @@
 ---
 import Base from './Base.astro';
 
-/** Text pages written in Markdown (privacy, support): `layout: ../layouts/Article.astro`. */
+/** Text pages written in Markdown (privacy): `layout: ../layouts/Article.astro`. Frontmatter: title,
+ *  description (shown as the lede), eyebrow and updated (optional). */
 const { frontmatter } = Astro.props;
 ---
 
 <Base title={frontmatter.title} description={frontmatter.description}>
-  <article class="prose">
-    <h1>{frontmatter.title}</h1>
+  <section class="page-hero">
+    {frontmatter.eyebrow && <p class="eyebrow">{frontmatter.eyebrow}</p>}
+    <h1>{frontmatter.heading ?? frontmatter.title}</h1>
+    {frontmatter.lede && <p class="lede">{frontmatter.lede}</p>}
     {frontmatter.updated && <p class="meta">Last updated {frontmatter.updated}</p>}
+  </section>
+  <article class="prose">
     <slot />
   </article>
 </Base>

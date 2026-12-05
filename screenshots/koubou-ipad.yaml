@@ -1,0 +1,137 @@
+project:
+  name: RouteFM ipad
+  output_dir: framed/ipad
+  device: "iPad Pro 13 - M4 - Space Gray - Portrait"
+  output_size: [2064, 2752]
+
+screenshots:
+  01-mac:
+    background:
+      type: linear
+      colors: ["#0d1033", "#2b2f9e"]
+      direction: 160
+    content:
+      - type: text
+        content: "Your photos, straight\nto your Mac"
+        position: ["50%", "8%"]
+        size: 108
+        color: "#ffffff"
+        font_family: "/Library/Fonts/SF-Pro-Display-Bold.otf"
+        alignment: center
+        max_width: 1775
+      - type: text
+        content: "Over Wi\u2011Fi. No cable, no cloud."
+        position: ["50%", "13%"]
+        size: 60
+        color: "#ffb340"
+        font_family: "/Library/Fonts/SF-Pro-Display-Medium.otf"
+        alignment: center
+      - type: image
+        asset: "raw/ipad/mac.png"
+        position: ["50%", "58.5%"]
+        scale: 0.7
+        frame: true
+  02-files:
+    background:
+      type: linear
+      colors: ["#0d1033", "#2b2f9e"]
+      direction: 160
+    content:
+      - type: text
+        content: "Two folders,\nside by side"
+        position: ["50%", "8%"]
+        size: 108
+        color: "#ffffff"
+        font_family: "/Library/Fonts/SF-Pro-Display-Bold.otf"
+        alignment: center
+        max_width: 1775
+      - type: text
+        content: "Drag files from one to the other"
+        position: ["50%", "13%"]
+        size: 60
+        color: "#ffb340"
+        font_family: "/Library/Fonts/SF-Pro-Display-Medium.otf"
+        alignment: center
+      - type: image
+        asset: "raw/ipad/files.png"
+        position: ["50%", "58.5%"]
+        scale: 0.7
+        frame: true
+  03-ai:
+    background:
+      type: linear
+      colors: ["#0d1033", "#2b2f9e"]
+      direction: 160
+    content:
+      - type: text
+        content: "Say what you\nwant done"
+        position: ["50%", "8%"]
+        size: 108
+        color: "#ffffff"
+        font_family: "/Library/Fonts/SF-Pro-Display-Bold.otf"
+        alignment: center
+        max_width: 1775
+      - type: text
+        content: "Your own Claude or OpenAI key"
+        position: ["50%", "13%"]
+        size: 60
+        color: "#ffb340"
+        font_family: "/Library/Fonts/SF-Pro-Display-Medium.otf"
+        alignment: center
+      - type: image
+        asset: "raw/ipad/ai.png"
+        position: ["50%", "58.5%"]
+        scale: 0.7
+        frame: true
+  04-plan:
+    background:
+      type: linear
+      colors: ["#0d1033", "#2b2f9e"]
+      direction: 160
+    content:
+      - type: text
+        content: "Nothing changes\nuntil you approve"
+        position: ["50%", "8%"]
+        size: 108
+        color: "#ffffff"
+        font_family: "/Library/Fonts/SF-Pro-Display-Bold.otf"
+        alignment: center
+        max_width: 1775
+      - type: text
+        content: "Every step shown. Trash is undoable."
+        position: ["50%", "13%"]
+        size: 60
+        color: "#ffb340"
+        font_family: "/Library/Fonts/SF-Pro-Display-Medium.otf"
+        alignment: center
+      - type: image
+        asset: "raw/ipad/plan.png"
+        position: ["50%", "58.5%"]
+        scale: 0.7
+        frame: true
+  05-servers:
+    background:
+      type: linear
+      colors: ["#0d1033", "#2b2f9e"]
+      direction: 160
+    content:
+      - type: text
+        content: "Your servers,\nright beside"
+        position: ["50%", "8%"]
+        size: 108
+        color: "#ffffff"
+        font_family: "/Library/Fonts/SF-Pro-Display-Bold.otf"
+        alignment: center
+        max_width: 1775
+      - type: text
+        content: "SFTP, WebDAV and S3"
+        position: ["50%", "13%"]
+        size: 60
+        color: "#ffb340"
+        font_family: "/Library/Fonts/SF-Pro-Display-Medium.otf"
+        alignment: center
+      - type: image
+        asset: "raw/ipad/servers.png"
+        position: ["50%", "58.5%"]
+        scale: 0.7
+        frame: true

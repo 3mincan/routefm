@@ -2383,6 +2383,46 @@
     "Backblaze B2": {
       "shouldTranslate": false
     },
+    "Both are on the same network, and it lets devices see each other. Guest, hotel and some office networks don’t.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beide sind im selben Netzwerk, und es erlaubt Geräten, einander zu sehen. Gast-, Hotel- und manche Firmennetzwerke tun das nicht."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ambos están en la misma red y esta permite que los dispositivos se vean entre sí. Las redes de invitados, de hoteles y algunas de oficina no lo permiten."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les deux sont sur le même réseau, et celui-ci permet aux appareils de se voir. Les réseaux invités, d’hôtel et certains réseaux d’entreprise ne le permettent pas."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "両方が同じネットワークにあり、そのネットワークでデバイス同士が互いに見えること。ゲスト、ホテル、一部のオフィスのネットワークでは見えません。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İkisi de aynı ağda olmalı ve ağ cihazların birbirini görmesine izin vermeli. Misafir, otel ve bazı ofis ağları buna izin vermez."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两者位于同一网络，并且该网络允许设备互相发现。访客网络、酒店网络和部分办公网络不允许。"
+          }
+        }
+      }
+    },
     "Browse": {
       "localizations": {
         "de": {
@@ -7822,6 +7862,46 @@
         }
       }
     },
+    "Local Network Access": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zugriff auf lokales Netzwerk"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acceso a la red local"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accès au réseau local"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカルネットワークへのアクセス"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yerel Ağ Erişimi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地网络访问"
+          }
+        }
+      }
+    },
     "Locations": {
       "localizations": {
         "de": {
@@ -11600,6 +11680,46 @@
     "RouteFM": {
       "shouldTranslate": false
     },
+    "RouteFM Open on the iPhone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RouteFM auf dem iPhone geöffnet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RouteFM abierto en el iPhone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RouteFM ouvert sur l’iPhone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhoneでRouteFMを開いていること"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone'da RouteFM Açık"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iPhone 上打开 RouteFM"
+          }
+        }
+      }
+    },
     "RouteFM follows your iPhone’s language. To use another one, choose it in Settings › RouteFM › Language.": {
       "localizations": {
         "de": {
@@ -11636,6 +11756,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "RouteFM 跟随 iPhone 的语言。若要使用其他语言，请前往“设置”›“RouteFM”›“语言”进行选择。"
+          }
+        }
+      }
+    },
+    "RouteFM is allowed in Privacy & Security › Local Network, in the iPhone’s Settings and in the Mac’s System Settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RouteFM ist unter „Datenschutz & Sicherheit“ › „Lokales Netzwerk“ erlaubt, in den Einstellungen des iPhone und in den Systemeinstellungen des Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RouteFM tiene permiso en Privacidad y seguridad › Red local, tanto en Ajustes del iPhone como en Ajustes del Sistema del Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RouteFM est autorisé dans Confidentialité et sécurité › Réseau local, dans les Réglages de l’iPhone et dans les Réglages Système du Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhoneの「設定」とMacの「システム設定」の両方で、「プライバシーとセキュリティ」›「ローカルネットワーク」でRouteFMが許可されていること。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RouteFM'e Gizlilik ve Güvenlik › Yerel Ağ'da izin verilmiş olmalı: hem iPhone'un Ayarlar'ında hem Mac'in Sistem Ayarları'nda."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iPhone 的“设置”和 Mac 的“系统设置”中，均已在“隐私与安全性”›“本地网络”中允许 RouteFM。"
           }
         }
       }
@@ -11757,6 +11917,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "S3 兼容"
+          }
+        }
+      }
+    },
+    "Same Apple Account": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Derselbe Apple Account"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La misma cuenta de Apple"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Même compte Apple"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じApple Account"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aynı Apple Hesabı"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相同的 Apple 账户"
+          }
+        }
+      }
+    },
+    "Same Wi‑Fi Network": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dasselbe WLAN-Netzwerk"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La misma red Wi‑Fi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Même réseau Wi‑Fi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じWi‑Fiネットワーク"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aynı Wi‑Fi Ağı"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相同的无线局域网"
           }
         }
       }
@@ -14874,6 +15114,46 @@
         }
       }
     },
+    "The iPhone and the Mac are signed into the same Apple Account, with iCloud turned on. Only then can they connect, and the connection is encrypted.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone und Mac sind mit demselben Apple Account angemeldet, und iCloud ist aktiviert. Nur dann können sie sich verbinden, und die Verbindung ist verschlüsselt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El iPhone y el Mac tienen iniciada sesión con la misma cuenta de Apple y con iCloud activado. Solo así pueden conectarse, y la conexión está cifrada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’iPhone et le Mac sont connectés au même compte Apple, avec iCloud activé. Ils ne peuvent se connecter qu’à cette condition, et la connexion est chiffrée."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhoneとMacが同じApple Accountにサインインし、iCloudがオンになっていること。この場合にのみ接続でき、接続は暗号化されます。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone ve Mac aynı Apple Hesabı ile giriş yapmış ve iCloud açık olmalı. Ancak o zaman bağlanabilirler; bağlantı şifrelidir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone 和 Mac 登录了相同的 Apple 账户，并且已打开 iCloud。只有这样才能连接，并且连接经过加密。"
+          }
+        }
+      }
+    },
     "The item is no longer on the device.": {
       "extractionState": "manual",
       "localizations": {
@@ -16615,6 +16895,46 @@
         }
       }
     },
+    "What Wireless Access Needs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voraussetzungen für den drahtlosen Zugriff"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requisitos del acceso inalámbrico"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conditions pour l’accès sans fil"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ワイヤレスアクセスに必要なもの"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kablosuz Erişim İçin Gerekenler"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无线访问的条件"
+          }
+        }
+      }
+    },
     "While RouteFM is open here, RouteFM on your Mac can browse and copy your photos and videos. Only Macs signed into your Apple Account can connect; others need a cable.": {
       "localizations": {
         "de": {
@@ -16691,6 +17011,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "从 Mac 无线访问"
+          }
+        }
+      }
+    },
+    "With Wireless Access from Mac turned on. If the iPhone locks, sharing pauses after about 30 seconds: use Dim Screen instead.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit aktiviertem „Drahtloser Zugriff vom Mac“. Wird das iPhone gesperrt, pausiert die Freigabe nach etwa 30 Sekunden: Verwende stattdessen „Bildschirm abdunkeln“."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con Acceso inalámbrico desde el Mac activado. Si el iPhone se bloquea, el uso compartido se pausa tras unos 30 segundos: usa Atenuar pantalla en su lugar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec Accès sans fil depuis le Mac activé. Si l’iPhone se verrouille, le partage s’interrompt après environ 30 secondes : utilisez plutôt Assombrir l’écran."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「Macからのワイヤレスアクセス」をオンにしておくこと。iPhoneがロックされると約30秒後に共有が一時停止するため、代わりに「画面を暗くする」を使ってください。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac'ten Kablosuz Erişim açık olmalı. iPhone kilitlenirse paylaşım yaklaşık 30 saniye sonra durur; bunun yerine Ekranı Karart'ı kullanın."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "并已打开“从 Mac 无线访问”。如果 iPhone 锁定，共享会在约 30 秒后暂停：请改用“调暗屏幕”。"
           }
         }
       }

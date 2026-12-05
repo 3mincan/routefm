@@ -85,10 +85,28 @@ struct LocalFolderView: View {
         .onAppear {
             if panel.directory != url { panel.open(url, recordHistory: false) }
             #if DEBUG
-            // Marketing screenshots: the `ai` scene shows the command bar with a typed request.
-            if ProcessInfo.processInfo.environment["ROUTEFM_SCREENSHOT_SCENE"] == "ai", !isAIVisible {
+            // Marketing screenshots: the `ai` scene shows the command bar with a typed request, and
+            // `plan` the changes proposed for it (only in Downloads, the first column).
+            if let scene = ScreenshotScene.current, scene == .ai || scene == .plan,
+               url.lastPathComponent == "Downloads", !isAIVisible {
                 isAIVisible = true
-                command = "Put the screenshots in a folder and trash the old invoices"
+                let items = (try? FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: nil)) ?? []
+                let plan = ScreenshotScene.plan(for: items, in: url)
+                guard ScreenshotScene.isMotion else {
+                    command = ScreenshotScene.aiRequest
+                    if scene == .plan { assistant.review = .init(plan: plan, directory: url) }
+                    return
+                }
+                Task {
+                    try? await Task.sleep(for: .seconds(0.8))
+                    for character in ScreenshotScene.aiRequest {
+                        command.append(character)
+                        try? await Task.sleep(for: .milliseconds(45))
+                    }
+                    guard scene == .plan else { return }
+                    try? await Task.sleep(for: .seconds(1))
+                    assistant.review = .init(plan: plan, directory: url)
+                }
             }
             #endif
         }

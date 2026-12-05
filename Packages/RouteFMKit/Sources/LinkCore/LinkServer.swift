@@ -25,6 +25,11 @@ public final class LinkServer {
     public struct Transfer: Equatable, Sendable {
         public var sent: Int
         public let total: Int
+
+        public init(sent: Int, total: Int) {
+            self.sent = sent
+            self.total = total
+        }
     }
 
     public private(set) var state: State = .stopped

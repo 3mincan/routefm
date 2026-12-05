@@ -1,6 +1,9 @@
 ---
 layout: ../layouts/Article.astro
 title: Privacy Policy
+eyebrow: Privacy Policy
+heading: Your files stay yours.
+lede: RouteFM collects nothing. No accounts, no analytics, no tracking.
 description: What RouteFM does with your files and data — in short, nothing leaves your devices unless you ask an AI service you chose.
 updated: December 4, 2026
 ---
@@ -29,11 +32,11 @@ When you add an SFTP, WebDAV or S3 server, RouteFM connects directly from your d
 
 ## iPhone and Mac connection
 
-You can connect an iPhone to your Mac with a cable, or wirelessly by turning on Mac Access in RouteFM on the iPhone.
+You can connect an iPhone to your Mac with a cable, or wirelessly by turning on Wireless Access from Mac in RouteFM on the iPhone.
 
 - Wireless access works only between devices signed in to the same Apple Account. A random pairing key is kept in your iCloud key-value storage so your own devices can recognise each other.
-- Photos and videos travel directly between your devices over your local network, encrypted (TLS).
-- RouteFM on iPhone asks for access to your photo library only so it can show and send your photos and videos to your Mac while Mac Access is on.
+- Photos and videos travel directly between your devices over your local network, encrypted (TLS). This is why RouteFM asks for Local Network access.
+- RouteFM on iPhone asks for access to your photo library only so it can show and send your photos and videos to your Mac while Wireless Access from Mac is on.
 
 ## Purchases
 
@@ -53,4 +56,4 @@ If this policy changes, we’ll update this page and the date at the top.
 
 ## Contact
 
-Questions about privacy: [support@routefm.com](mailto:support@routefm.com).
+Questions about privacy: [support@routefm.com](mailto:support@routefm.com), or see [Contact](/contact).

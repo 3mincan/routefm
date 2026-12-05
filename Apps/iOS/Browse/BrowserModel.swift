@@ -27,7 +27,7 @@ final class BrowserModel {
         // UI checks: `-browseDevice` opens RouteFM's own folder in the first column. Marketing
         // screenshots (`ROUTEFM_SCREENSHOT_SCENE`) start there, and on iPad in both columns.
         if ProcessInfo.processInfo.arguments.contains("-browseDevice") { columns[0].path = [.local(.documentsDirectory)] }
-        if ProcessInfo.processInfo.environment["ROUTEFM_SCREENSHOT_SCENE"] != nil {
+        if let scene = ScreenshotScene.current, scene != .servers {
             let documents = URL.documentsDirectory
             columns[0].path = [.local(documents.appending(path: "Downloads", directoryHint: .isDirectory))]
             columns[1].path = [.local(documents.appending(path: "Documents", directoryHint: .isDirectory))]

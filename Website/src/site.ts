@@ -2,6 +2,8 @@
 export const site = {
   name: 'RouteFM',
   developer: 'Redsoft',
+  company: 'Redsoft Software And Consultancy Ltd',
+  github: 'https://github.com/3mincan/routefm',
   supportEmail: 'support@routefm.com',
   /** The Mac app comes from our Homebrew tap; the DMG is the same file, attached to the tap's releases.
    *  Homebrew 7 loads casks from other taps only once they are trusted, hence `brew trust` first. */

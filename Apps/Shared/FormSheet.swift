@@ -32,23 +32,28 @@ struct FormSheet<Content: View, Footer: View>: View {
         .frame(width: width)
         #else
         NavigationStack {
-            content
-                .safeAreaInset(edge: .bottom) {
+            // The footer sits below the content rather than in a safe-area inset: the content's list is
+            // inside a stack, so it would scroll on under a transparent footer.
+            VStack(spacing: 8) {
+                content
+                if Footer.self != EmptyView.self {
                     footer
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal)
+                        .padding(.bottom, 8)
                 }
-                .navigationTitle(title)
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel", role: .cancel) { dismiss() }
-                    }
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button(confirmTitle, role: confirmRole, action: onConfirm)
-                            .disabled(!canConfirm)
-                    }
+            }
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel", role: .cancel) { dismiss() }
                 }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(confirmTitle, role: confirmRole, action: onConfirm)
+                        .disabled(!canConfirm)
+                }
+            }
         }
         #endif
     }

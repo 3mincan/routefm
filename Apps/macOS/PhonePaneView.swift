@@ -86,6 +86,19 @@ struct PhonePaneView: View {
     }
 
     @ViewBuilder
+    private var noDeviceCards: some View {
+        GetIPhoneAppView()
+        VStack(alignment: .leading, spacing: 10) {
+            Text("What Wireless Access Needs")
+                .font(.headline)
+            WirelessRequirementsView()
+        }
+        .frame(maxWidth: 360, alignment: .leading)
+        .padding(16)
+        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 12))
+    }
+
+    @ViewBuilder
     private var content: some View {
         switch phone.state {
         case .noDevice:
@@ -94,7 +107,11 @@ struct PhonePaneView: View {
             } description: {
                 Text(phone.wirelessHint ?? "Connect an iPhone or iPad with a cable, unlock it and tap “Trust” if asked.\n\nOr, without a cable: open RouteFM on an iPhone signed into your Apple Account and turn on Mac Access.")
             } actions: {
-                GetIPhoneAppView()
+                // Side by side in a wide pane, stacked in a narrow one.
+                ViewThatFits {
+                    HStack(alignment: .top, spacing: 12) { noDeviceCards }
+                    VStack(spacing: 12) { noDeviceCards }
+                }
             }
         case .connecting:
             ProgressView("Connecting…").frame(maxWidth: .infinity, maxHeight: .infinity)

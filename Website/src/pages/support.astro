@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site';
+
+/** Wireless access requirements, as the apps list them (Apps/Shared/WirelessRequirementsView.swift). */
+const requirements = [
+  {
+    title: 'Same Apple Account',
+    body: 'The iPhone and the Mac are signed into the same Apple Account, with iCloud turned on. Only then can they connect, and the connection is encrypted.',
+  },
+  {
+    title: 'Same Wi‑Fi network',
+    body: 'Both are on the same network, and it lets devices see each other. Guest, hotel and some office networks don’t.',
+  },
+  {
+    title: 'Local Network access',
+    body: 'RouteFM is allowed in Privacy & Security › Local Network, in the iPhone’s Settings and in the Mac’s System Settings.',
+  },
+  {
+    title: 'RouteFM open on the iPhone',
+    body: 'With Wireless Access from Mac turned on. If the iPhone locks, sharing pauses after about 30 seconds: use Dim Screen instead.',
+  },
+];
+---
+
+<Base title="Support" description="Help with RouteFM: connecting your iPhone, AI commands, installing and updating, and how to reach us.">
+  <section class="page-hero">
+    <p class="eyebrow">Support</p>
+    <h1>How can we help?</h1>
+    <p class="lede">Answers to common questions are below. If yours isn’t, <a href={`mailto:${site.supportEmail}`}>email us</a> — we usually reply within two working days.</p>
+  </section>
+
+  <section class="section" id="wireless">
+    <p class="eyebrow centered">iPhone to Mac</p>
+    <h2>Connecting without a cable</h2>
+    <p class="lede">Your iPhone appears in the Phone pane on your Mac when all four of these are true.</p>
+    <div class="cards two-by-two">
+      {requirements.map((item, index) => (
+        <div class="card">
+          <span class="number" aria-hidden="true">{index + 1}</span>
+          <h3>{item.title}</h3>
+          <p>{item.body}</p>
+        </div>
+      ))}
+    </div>
+    <div class="faq">
+      <details>
+        <summary>The iPhone still doesn’t show up</summary>
+        <ul>
+          <li>Wait a minute after turning on Wireless Access for the first time: the key that lets your devices recognise each other travels through iCloud, which can take a moment.</li>
+          <li>Check that Wi‑Fi is on for both devices and that the iPhone isn’t using Personal Hotspot or a VPN that keeps it off the local network.</li>
+          <li>Turn Wireless Access from Mac off and on again on the iPhone.</li>
+          <li>If the Mac says an iPhone nearby uses a different Apple Account, sign both into the same account, or connect with a cable.</li>
+          <li>Still stuck? Connect with a cable: unlock the iPhone and tap “Trust” if asked. That works with any Apple Account and any network.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Why does it need the same Apple Account?</summary>
+        <p>So only your own devices can connect. The Mac creates a random key and keeps it in your iCloud; the iPhone reads it from there, and the two use it to encrypt the connection. Your photos travel directly between your devices over your network — never through our servers or the cloud.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <h2>Common questions</h2>
+    <div class="faq">
+      <details>
+        <summary>How do I use the AI commands?</summary>
+        <p>Choose a service in Settings › AI. For Claude or OpenAI, paste an API key from the provider’s website (<a href="https://console.anthropic.com/">Anthropic</a> or <a href="https://platform.openai.com/api-keys">OpenAI</a>); usage is billed by them. With Other…, RouteFM uses any OpenAI- or Anthropic-compatible server, including one running on your own Mac such as <a href="https://ollama.com/">Ollama</a>.</p>
+        <p>If no key is set yet, the AI bar shows an Add API Key… button that takes you there. Every AI plan is shown for your approval before anything changes, and deletions go to the Trash.</p>
+      </details>
+      <details>
+        <summary>How do I install or update RouteFM on my Mac?</summary>
+        <p>With <a href="https://brew.sh/">Homebrew</a>, run <code>{site.brewInstall}</code> (Homebrew installs apps from other taps only after you trust them), and later <code>brew upgrade --cask routefm</code> to update.</p>
+        <p>You can also <a href={site.macDownload}>download the DMG</a> and drag RouteFM to Applications. The iPhone and iPad app comes from the App Store.</p>
+      </details>
+      <details>
+        <summary>Why does macOS ask before RouteFM opens some folders?</summary>
+        <p>macOS asks before any app opens Desktop, Documents, Downloads, iCloud Drive or removable drives. Click Allow once and RouteFM remembers it. To skip the questions for every folder, turn RouteFM on in System Settings › Privacy &amp; Security › Full Disk Access.</p>
+      </details>
+      <details>
+        <summary>A server says its identity (host key) changed</summary>
+        <p>RouteFM remembers each SFTP server’s identity and warns you if it changes, because that can mean someone is intercepting the connection. If you know the server was reinstalled, remove it and add it again.</p>
+      </details>
+      <details>
+        <summary>Can I undo a change?</summary>
+        <p>Yes. On the Mac, press <kbd>⌘Z</kbd> right after a copy, move, rename or delete — including ones an AI plan made. On iPhone and iPad, shake to undo. Deleted items go to the Trash.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="cards">
+      <div class="card">
+        <h3>Still need help?</h3>
+        <p>Email <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>. Please include your device, its system version and the RouteFM version (Mac: RouteFM › About RouteFM).</p>
+        <a class="action" href="/contact">All the ways to reach us →</a>
+      </div>
+      <div class="card">
+        <h3>Your privacy</h3>
+        <p>RouteFM collects nothing: no accounts, analytics or tracking.</p>
+        <a class="action" href="/privacy">Privacy Policy →</a>
+      </div>
+    </div>
+  </section>
+</Base>

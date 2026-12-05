@@ -13,6 +13,15 @@ struct AICommandField: View {
     @FocusState private var isFocused: Bool
     @State private var needsSetup = false
 
+    /// Marketing screenshots show the bar as it looks once a provider is set up.
+    private static var isScreenshot: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.environment["ROUTEFM_SCREENSHOT_SCENE"] != nil
+        #else
+        false
+        #endif
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             if needsSetup {
@@ -57,14 +66,14 @@ struct AICommandField: View {
         .background(.bar)
         .onAppear {
             isFocused = true
-            needsSetup = AISettings.needsSetup()
+            needsSetup = AISettings.needsSetup() && !Self.isScreenshot
         }
         // A key saved in Settings, or another provider chosen, takes effect without reopening the bar.
         .onReceive(NotificationCenter.default.publisher(for: APIKeyStore.didChangeNotification)) { _ in
-            needsSetup = AISettings.needsSetup()
+            needsSetup = AISettings.needsSetup() && !Self.isScreenshot
         }
         .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification).receive(on: RunLoop.main)) { _ in
-            needsSetup = AISettings.needsSetup()
+            needsSetup = AISettings.needsSetup() && !Self.isScreenshot
         }
         #if os(macOS)
         .onExitCommand(perform: onClose)

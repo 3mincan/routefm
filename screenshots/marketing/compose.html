@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!-- App Store header (?v=header, 3840×1646) and search results (?v=search, 3840×2560) art.
+     Render: Chrome --headless --screenshot --window-size=W,H compose.html?v=… -->
+<html><head><meta charset="utf-8"><style>
+  :root { --amber: #ffb340; }
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 100vw; height: 100vh; overflow: hidden; }
+  body {
+    font-family: "SF Pro Display", -apple-system, sans-serif; color: #fff;
+    background:
+      radial-gradient(60% 70% at 78% 55%, rgb(255 179 64 / 18%), transparent 70%),
+      radial-gradient(70% 90% at 10% 0%, rgb(85 100 255 / 45%), transparent 70%),
+      linear-gradient(160deg, #0d1033, #23278a);
+    position: relative;
+  }
+  .mac {
+    position: absolute; border-radius: 28px; overflow: hidden;
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 12%), 0 60px 160px rgb(0 0 0 / 55%);
+  }
+  .mac img { display: block; width: 100%; }
+  .phone { position: absolute; filter: drop-shadow(0 50px 80px rgb(0 0 0 / 55%)); }
+  .copy { position: absolute; }
+  .brand { display: flex; align-items: center; gap: 48px; }
+  .brand img { width: 220px; height: 220px; border-radius: 50px; box-shadow: 0 20px 60px rgb(0 0 0 / 40%); }
+  .brand span { font-size: 150px; font-weight: 700; letter-spacing: -2px; }
+  h1 { font-weight: 700; letter-spacing: -2px; line-height: 1.05; }
+  p { color: var(--amber); font-weight: 500; }
+
+  /* Header: copy on the left, the Mac with the iPhone in front on the right. */
+  .header .copy { left: 200px; top: 50%; transform: translateY(-50%); width: 1400px; }
+  .header h1 { font-size: 118px; margin-top: 90px; }
+  .header p { font-size: 64px; margin-top: 44px; }
+  .header .mac { width: 1900px; left: 1560px; top: 50%; transform: translateY(-50%); }
+  .header .phone { height: 1400px; right: 170px; top: 50%; transform: translateY(-50%); }
+
+  /* Search results: headline on top, devices below. */
+  .search .copy { left: 0; right: 0; top: 170px; text-align: center; }
+  .search h1 { font-size: 150px; }
+  .search p { font-size: 74px; margin-top: 40px; }
+  .search .mac { width: 2800px; left: 260px; top: 700px; }
+  .search .phone { height: 1720px; right: 260px; top: 740px; }
+</style></head>
+<body>
+  <div class="copy">
+    <div class="brand"><img src="icon.png" alt=""><span>RouteFM</span></div>
+    <h1>Your iPhone’s photos, <br class="br">on your Mac.</h1>
+    <p>No cable. No uploads. No cloud.</p>
+  </div>
+  <div class="mac"><img src="mac-phone-pane.png" alt=""></div>
+  <img class="phone" src="iphone.png" alt="">
+  <script>
+    const v = new URLSearchParams(location.search).get('v') || 'header';
+    document.body.className = v;
+    if (v === 'search') { document.querySelector('.brand').remove(); document.querySelector('.br').remove(); }
+  </script>
+</body></html>

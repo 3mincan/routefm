@@ -9,23 +9,25 @@ struct FileThumbnail: View {
     @Environment(\.displayScale) private var displayScale
 
     var body: some View {
-        Group {
-            if let image {
-                Image(decorative: image, scale: displayScale)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-            } else {
-                Image(systemName: systemImage)
-                    .font(.title2)
-                    .foregroundStyle(.secondary)
+        // The image fills the space it is given and is cropped to it: as the view itself, a wide
+        // thumbnail would report its own width and spill over the text beside it.
+        Color.clear
+            .overlay(alignment: .top) {  // a document's first lines, not the middle of its page
+                if let image {
+                    Image(decorative: image, scale: displayScale)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                } else {
+                    Image(systemName: systemImage)
+                        .font(.title2)
+                        .foregroundStyle(.secondary)
+                }
             }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .clipShape(.rect(cornerRadius: 4))
-        .accessibilityHidden(true)
-        .task(id: url) {
-            let request = QLThumbnailGenerator.Request(fileAt: url, size: CGSize(width: 80, height: 80), scale: displayScale, representationTypes: .thumbnail)
-            image = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request).cgImage
-        }
+            .clipShape(.rect(cornerRadius: 4))
+            .accessibilityHidden(true)
+            .task(id: url) {
+                let request = QLThumbnailGenerator.Request(fileAt: url, size: CGSize(width: 80, height: 80), scale: displayScale, representationTypes: .thumbnail)
+                image = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request).cgImage
+            }
     }
 }

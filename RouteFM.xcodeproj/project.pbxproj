@@ -17,6 +17,7 @@
 		0F9A0217320577CE472C4B2A /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = D903D338207393828563A366 /* Theme.swift */; };
 		0FB01B38F8822A267184389B /* TransferCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = D632CD2C9C0FE5606155853B /* TransferCenter.swift */; };
 		1204F3B1D5181AF36EA9F8B5 /* RemoteCore in Frameworks */ = {isa = PBXBuildFile; productRef = 2DC4C488BF500993808FCEB3 /* RemoteCore */; };
+		182797AB4A08C8F672DC01CC /* ScreenshotScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF8E3510F7309A33DC987287 /* ScreenshotScene.swift */; };
 		18BF75366F5AF6105EBA8C14 /* FileTableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4468CF9E3EADA1D421A42A1D /* FileTableView.swift */; };
 		198A0135EF67F4882BB4F5A0 /* MacAccessView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 493BE75F8637AEF6B1F8E422 /* MacAccessView.swift */; };
 		1994B8B0A92E444A18B65CDD /* AICommandPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70C43CF9F5AB1432C478D622 /* AICommandPhase.swift */; };
@@ -62,6 +63,7 @@
 		6A73FC525065ED90B53A8994 /* ConnectionEditorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7490B2DED851D02A34DE18A /* ConnectionEditorSheet.swift */; };
 		6D8F02A8D24576FB2FA74EE5 /* FinderContextMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = B858844A9610D1CF8C660BAA /* FinderContextMenu.swift */; };
 		6FA2C15CCDF8AEC6D4D01615 /* RemoteFolderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DEF919068D83F0E17F97C62 /* RemoteFolderView.swift */; };
+		7254ADB6FB0F4238C17BF79F /* WirelessRequirementsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58FDC36E1A66136FF69CAFF0 /* WirelessRequirementsView.swift */; };
 		729DE39490A7D845780A0708 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B84036C4FD18C62C632D17B /* SettingsView.swift */; };
 		76757D7F8C656D18CBAB77EE /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C7F012655F9C5F619E4F3E27 /* Localizable.xcstrings */; };
 		76AEC98F9FA6A0DBD271DFF2 /* FileSidebar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C9381A2CC14ECEFE8F11AB2 /* FileSidebar.swift */; };
@@ -81,6 +83,7 @@
 		8962A1141DBAE6E3058CB950 /* SwiftTerm in Frameworks */ = {isa = PBXBuildFile; productRef = 6BB8AB44344797D9314B0965 /* SwiftTerm */; };
 		8AF9A5283E09309DD593E416 /* CustomProviderSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = E66B7EB2520F34BAFDD256E4 /* CustomProviderSheet.swift */; };
 		8D10CBB1D0DC271736787C15 /* FileTableRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF415704C9457C441806AE1A /* FileTableRowView.swift */; };
+		8ED7EFE8C6956575C1DF16AF /* WirelessRequirementsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58FDC36E1A66136FF69CAFF0 /* WirelessRequirementsView.swift */; };
 		8EF42F8FE994C5F8DC9F10C9 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7A4285279A188D403F2DE80 /* SettingsView.swift */; };
 		9333967EC81AAE3B057376A3 /* LocationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6418E19E506DCE62E7C605D7 /* LocationsView.swift */; };
 		94C45F4796E7D8EC5D90F257 /* PhoneAICommandBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98B3F45CBEEECA1CB82E0224 /* PhoneAICommandBar.swift */; };
@@ -177,6 +180,7 @@
 		4B84036C4FD18C62C632D17B /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		5166C266A344D0CA34DDACF1 /* ConnectionTestRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionTestRow.swift; sourceTree = "<group>"; };
 		548E355205161354C86FA4F4 /* RouteFMKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = RouteFMKit; path = Packages/RouteFMKit; sourceTree = SOURCE_ROOT; };
+		58FDC36E1A66136FF69CAFF0 /* WirelessRequirementsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WirelessRequirementsView.swift; sourceTree = "<group>"; };
 		5A2BC7ED2296F9B43922C79C /* RemoteAICommandBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteAICommandBar.swift; sourceTree = "<group>"; };
 		5C9381A2CC14ECEFE8F11AB2 /* FileSidebar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileSidebar.swift; sourceTree = "<group>"; };
 		6418E19E506DCE62E7C605D7 /* LocationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationsView.swift; sourceTree = "<group>"; };
@@ -211,6 +215,7 @@
 		A75A1F80A9ED490E0D88A555 /* ScreenshotMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotMode.swift; sourceTree = "<group>"; };
 		AEB4AC322DFA4800556F86FB /* PlanStepRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanStepRow.swift; sourceTree = "<group>"; };
 		AF4C72F9407BCEDA6F1FC526 /* FileRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileRow.swift; sourceTree = "<group>"; };
+		AF8E3510F7309A33DC987287 /* ScreenshotScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotScene.swift; sourceTree = "<group>"; };
 		AFC54BABD22360A881380525 /* SplitLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitLayout.swift; sourceTree = "<group>"; };
 		B5C7D43668DF24E037BAC949 /* FileDrag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileDrag.swift; sourceTree = "<group>"; };
 		B858844A9610D1CF8C660BAA /* FinderContextMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderContextMenu.swift; sourceTree = "<group>"; };
@@ -294,6 +299,7 @@
 				2916C66F803F673B253EAF0B /* PrivacyInfo.xcprivacy */,
 				A6FA0244C75939CE1BA30348 /* SettingsKey.swift */,
 				9BE604F957CC53650560588B /* SidebarModel.swift */,
+				58FDC36E1A66136FF69CAFF0 /* WirelessRequirementsView.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -452,6 +458,7 @@
 				493BE75F8637AEF6B1F8E422 /* MacAccessView.swift */,
 				873436BE52EA65F2B2EC075E /* RouteFM.entitlements */,
 				2FA20070EF2B347D6F57F177 /* RouteFMApp.swift */,
+				AF8E3510F7309A33DC987287 /* ScreenshotScene.swift */,
 				C7A4285279A188D403F2DE80 /* SettingsView.swift */,
 			);
 			path = iOS;
@@ -670,6 +677,7 @@
 				CE8192F3E0FA6CCBE452D259 /* RemoteSessions.swift in Sources */,
 				9F426A52FC0F20829ED0DC14 /* RouteFMApp.swift in Sources */,
 				3A2FB0A1EF3DE576527B9D22 /* RouteSheet.swift in Sources */,
+				182797AB4A08C8F672DC01CC /* ScreenshotScene.swift in Sources */,
 				5244507F74CD3027E47DAF1B /* SettingsKey.swift in Sources */,
 				8EF42F8FE994C5F8DC9F10C9 /* SettingsView.swift in Sources */,
 				FD66A3C74FC192E11CF1AEBC /* SidebarModel.swift in Sources */,
@@ -677,6 +685,7 @@
 				8399A4D9F73A7CFF311DAF44 /* ThemePicker.swift in Sources */,
 				F80F9E0FEB8D3790FEB5B75D /* ThemedWindow.swift in Sources */,
 				0FB01B38F8822A267184389B /* TransferCenter.swift in Sources */,
+				7254ADB6FB0F4238C17BF79F /* WirelessRequirementsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -752,6 +761,7 @@
 				64A8E1BEEC5721AAC1F5C511 /* ThemeColor+AppKit.swift in Sources */,
 				D00B69CB3B37D9095353A512 /* ThemePicker.swift in Sources */,
 				F03D1425C5E230FDD051DAC5 /* ThemedWindow.swift in Sources */,
+				8ED7EFE8C6956575C1DF16AF /* WirelessRequirementsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

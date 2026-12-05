@@ -9,17 +9,32 @@ struct MacAccessView: View {
     @State private var isWorking = false
     @State private var isDimmed = false
 
+    /// The live link, or a connected Mac copying photos in the `mac` screenshot scene.
+    private var isSharing: Bool { ScreenshotScene.current == .mac || model.isSharingWithMac }
+    private var linkState: LinkServer.State {
+        ScreenshotScene.current == .mac ? .connected(clientName: ScreenshotScene.macName) : model.macLink.state
+    }
+    private var isConnected: Bool {
+        if case .connected = linkState { true } else { false }
+    }
+    private var transfer: LinkServer.Transfer? {
+        guard ScreenshotScene.current == .mac else { return model.macLink.transfer }
+        return .init(sent: ScreenshotScene.isMotion ? demoSent : ScreenshotScene.macTransfer.sent,
+                     total: ScreenshotScene.macTransfer.total)
+    }
+    @State private var demoSent = 0
+
     var body: some View {
         Form {
             Section {
-                Toggle("Wireless Access from Mac", isOn: Binding(get: { model.isSharingWithMac }, set: setSharing))
+                Toggle("Wireless Access from Mac", isOn: Binding(get: { isSharing }, set: setSharing))
                     .disabled(isWorking)
             } footer: {
                 Text("While RouteFM is open here, RouteFM on your Mac can browse and copy your photos and videos. Only Macs signed into your Apple Account can connect; others need a cable.")
             }
-            if model.isSharingWithMac {
+            if isSharing {
                 Section {
-                    switch model.macLink.state {
+                    switch linkState {
                     case .stopped, .advertising:
                         Label("Waiting for your Mac…", systemImage: "antenna.radiowaves.left.and.right")
                     case .connected(let clientName):
@@ -29,7 +44,7 @@ struct MacAccessView: View {
                         Label(error, systemImage: "exclamationmark.triangle")
                             .foregroundStyle(.red)
                     }
-                    if let transfer = model.macLink.transfer {
+                    if let transfer {
                         ProgressView(value: Double(transfer.sent), total: Double(max(transfer.total, 1))) {
                             Text("Sending \(transfer.sent) of \(transfer.total)")
                         }
@@ -46,10 +61,22 @@ struct MacAccessView: View {
                     Label(message, systemImage: "info.circle")
                 }
             }
+            if !isConnected {
+                Section("What Wireless Access Needs") {
+                    WirelessRequirementsView()
+                }
+            }
         }
         .navigationTitle("Mac Access")
         .fullScreenCover(isPresented: $isDimmed) {
             DimScreenView(transfer: model.macLink.transfer)
+        }
+        .task {
+            guard ScreenshotScene.isMotion else { return }
+            while demoSent < ScreenshotScene.macTransfer.total {
+                try? await Task.sleep(for: .milliseconds(160))
+                withAnimation { demoSent += 1 }
+            }
         }
         .onChange(of: model.isSharingWithMac, initial: true) { _, sharing in
             // Keep the screen awake while the Mac may be copying.

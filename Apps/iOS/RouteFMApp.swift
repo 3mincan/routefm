@@ -13,16 +13,15 @@ struct RouteFMApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        #if DEBUG
+        if ScreenshotScene.current == .servers { ScreenshotScene.seedDemoServers() }
+        #endif
         let model = AppModel()
         _model = State(initialValue: model)
         _browser = State(initialValue: BrowserModel(connections: model.remoteConnections))
         #if DEBUG
-        // Marketing screenshots: `ROUTEFM_SCREENSHOT_SCENE` names the tab to open.
-        switch ProcessInfo.processInfo.environment["ROUTEFM_SCREENSHOT_SCENE"] {
-        case "mac": _tab = State(initialValue: .mac)
-        case "settings": _tab = State(initialValue: .settings)
-        default: break
-        }
+        // Marketing screenshots: the scene picks the tab to open.
+        if ScreenshotScene.current == .mac { _tab = State(initialValue: .mac) }
         #endif
         Task.detached(priority: .background) { AppTrash.standard.purge() }
     }

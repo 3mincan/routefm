@@ -11,3 +11,7 @@ TestFlight/
 .cloud-attachments/
 *.profraw
 skills-lock.json
+
+# Generated store art (scripts/capture-screenshots.sh, record-preview.sh, kou generate, compose.html)
+screenshots/**/*.png
+screenshots/**/*.mp4
