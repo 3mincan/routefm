@@ -1,0 +1,52 @@
+{
+  "configurations" : [
+    {
+      "id" : "8D0E2B4A-6C1F-4F3A-9B2E-1A5C7D9E0F11",
+      "name" : "Default",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "codeCoverage" : true
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:Packages\/RouteFMKit",
+        "identifier" : "FileCoreTests",
+        "name" : "FileCoreTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Packages\/RouteFMKit",
+        "identifier" : "DeviceCoreTests",
+        "name" : "DeviceCoreTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Packages\/RouteFMKit",
+        "identifier" : "LinkCoreTests",
+        "name" : "LinkCoreTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Packages\/RouteFMKit",
+        "identifier" : "AICoreTests",
+        "name" : "AICoreTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Packages\/RouteFMKit",
+        "identifier" : "RemoteCoreTests",
+        "name" : "RemoteCoreTests"
+      }
+    }
+  ],
+  "version" : 1
+}

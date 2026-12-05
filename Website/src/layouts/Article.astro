@@ -1,0 +1,14 @@
+---
+import Base from './Base.astro';
+
+/** Text pages written in Markdown (privacy, support): `layout: ../layouts/Article.astro`. */
+const { frontmatter } = Astro.props;
+---
+
+<Base title={frontmatter.title} description={frontmatter.description}>
+  <article class="prose">
+    <h1>{frontmatter.title}</h1>
+    {frontmatter.updated && <p class="meta">Last updated {frontmatter.updated}</p>}
+    <slot />
+  </article>
+</Base>

@@ -1,0 +1,53 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "CFBundleDisplayName": {
+      "shouldTranslate": false
+    },
+    "CFBundleName": {
+      "shouldTranslate": false
+    },
+    "NSLocalNetworkUsageDescription": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RouteFM sucht dein iPhone im lokalen Netzwerk, damit du seine Fotos und Videos ohne Kabel durchsuchen kannst."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RouteFM busca tu iPhone en la red local para que puedas explorar sus fotos y vídeos sin cable."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RouteFM recherche votre iPhone sur le réseau local pour que vous puissiez parcourir ses photos et vidéos sans câble."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RouteFMは、ケーブルなしで写真やビデオをブラウズできるように、ローカルネットワーク上のiPhoneを探します。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RouteFM, fotoğraflarına ve videolarına kablosuz göz atabilmeniz için iPhone'unuzu yerel ağda arar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RouteFM 会在本地网络上查找你的 iPhone，以便你无需线缆即可浏览其照片和视频。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

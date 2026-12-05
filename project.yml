@@ -1,0 +1,116 @@
+# Source of truth for RouteFM.xcodeproj. After editing, run: xcodegen generate
+# The generated project is committed so Xcode Cloud can build without extra tooling.
+name: RouteFM
+
+options:
+  bundleIdPrefix: com.redsoft
+  deploymentTarget:
+    macOS: "26.0"
+    iOS: "26.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+packages:
+  RouteFMKit:
+    path: Packages/RouteFMKit
+  SwiftTerm:
+    url: https://github.com/migueldeicaza/SwiftTerm
+    exactVersion: 1.20.0
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Redsoft Software And Consultancy ltd (App Store Connect team).
+    DEVELOPMENT_TEAM: QFY9689V27
+    CODE_SIGN_STYLE: Automatic
+    GENERATE_INFOPLIST_FILE: YES
+    INFOPLIST_KEY_CFBundleDisplayName: RouteFM
+    INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
+    INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+    # App icon in Apps/Shared/Assets.xcassets, rendered by scripts/render-icon.swift.
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    # App Store validation (ITMS-90236) needs the full ICNS, incl. 512pt@2x.
+    ASSETCATALOG_COMPILER_STANDALONE_ICON_BEHAVIOR: all
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_STRICT_CONCURRENCY: complete
+
+targets:
+  RouteFM-macOS:
+    type: application
+    platform: macOS
+    sources:
+      - Apps/Shared
+      - Apps/macOS
+    dependencies:
+      - package: RouteFMKit
+        products: [FileCore, AICore, RemoteCore, DeviceCore, LinkCore]
+      # Terminal pane (macOS only).
+      - package: SwiftTerm
+    settings:
+      base:
+        PRODUCT_NAME: RouteFM
+        # Same bundle ID on both platforms enables universal purchase on the App Store.
+        PRODUCT_BUNDLE_IDENTIFIER: com.redsoft.routefm
+        CODE_SIGN_ENTITLEMENTS: Apps/macOS/RouteFM.entitlements
+        INFOPLIST_FILE: Apps/macOS/Info.plist
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: RouteFM looks for your iPhone on the local network so you can browse its photos and videos without a cable.
+        ENABLE_HARDENED_RUNTIME: YES
+        # Shipped outside the App Store, so no sandbox: searching "everywhere" and indexing the
+        # whole disk is the point of the app, and a sandboxed build can only reach paths the user
+        # picked by hand. Protected locations still need Full Disk Access in System Settings.
+        ENABLE_APP_SANDBOX: NO
+        # Shipped outside the App Store: Developer ID signing with the MAC_APP_DIRECT profile that
+        # grants the iCloud entitlement. See scripts/release-macos.sh.
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "Developer ID Application"
+        PROVISIONING_PROFILE_SPECIFIER: "RouteFM DIRECT"
+
+  RouteFM-iOS:
+    type: application
+    platform: iOS
+    sources:
+      - Apps/Shared
+      - Apps/iOS
+    dependencies:
+      - package: RouteFMKit
+        products: [FileCore, AICore, RemoteCore, DeviceCore, LinkCore]
+    settings:
+      base:
+        PRODUCT_NAME: RouteFM
+        PRODUCT_BUNDLE_IDENTIFIER: com.redsoft.routefm
+        CODE_SIGN_ENTITLEMENTS: Apps/iOS/RouteFM.entitlements
+        INFOPLIST_FILE: Apps/iOS/Info.plist
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: RouteFM shares your photos and videos with RouteFM on your Mac over the local network.
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: RouteFM shows your photos and videos on your Mac when you turn on wireless access.
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace: YES
+        INFOPLIST_KEY_UIFileSharingEnabled: YES
+
+schemes:
+  RouteFM-macOS:
+    build:
+      targets:
+        RouteFM-macOS: all
+    test:
+      testPlans:
+        - path: RouteFM.xctestplan
+          defaultPlan: true
+    archive:
+      config: Release
+
+  RouteFM-iOS:
+    build:
+      targets:
+        RouteFM-iOS: all
+    test:
+      testPlans:
+        - path: RouteFM.xctestplan
+          defaultPlan: true
+    archive:
+      config: Release

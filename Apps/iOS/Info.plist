@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Merged with the generated Info.plist; holds keys INFOPLIST_KEY_* cannot express (arrays). -->
+	<!-- Copies to the Mac keep running with the screen locked (BGContinuedProcessingTask). -->
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.redsoft.routefm.sendToMac.*</string>
+	</array>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_routefm._tcp</string>
+	</array>
+</dict>
+</plist>

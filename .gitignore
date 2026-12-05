@@ -1,0 +1,13 @@
+.DS_Store
+xcuserdata/
+DerivedData/
+.build/
+.swiftpm/
+*.xcresult
+TestFlight/
+.asc/
+.agents/
+.claude/
+.cloud-attachments/
+*.profraw
+skills-lock.json

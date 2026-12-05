@@ -1,0 +1,439 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import GetRouteFM from '../components/GetRouteFM.astro';
+import { site } from '../site';
+import files from '../assets/shots/files.png';
+import ai from '../assets/shots/ai.png';
+import plan from '../assets/shots/ai-plan.png';
+import remote from '../assets/shots/remote.png';
+import phone from '../assets/shots/phone.png';
+
+const windowSizes = '(min-width: 1100px) 60vw, 92vw';
+const formats = ['avif', 'webp'] as const;
+const widths = [720, 1280, 1920, 2880];
+
+const chapters = [
+  {
+    id: 'panes',
+    eyebrow: 'Dual pane',
+    title: 'Two panes.\nNo mouse required.',
+    body: 'Tab between the panes, copy across with one shortcut, and keep every Finder key you already know. Drag and drop works too — between panes, to Finder, to any app.',
+    keys: ['⇥', '⌘C', '⌘V', '⌘⌫', 'Space'],
+    image: files,
+    alt: 'RouteFM showing Downloads and Documents side by side',
+  },
+  {
+    id: 'ai',
+    eyebrow: 'AI that asks first',
+    title: 'Say it.\nReview it. Done.',
+    body: 'Type what you want in plain words. RouteFM shows every change it plans before anything happens; you untick what you don’t like. Trashed items come back with ⌘Z.',
+    keys: ['⌘K'],
+    image: ai,
+    alt: 'The AI command bar with a request to tidy up Downloads',
+  },
+  {
+    id: 'remote',
+    eyebrow: 'Servers',
+    title: 'Your server is\njust another pane.',
+    body: 'SFTP, WebDAV and S3 open next to your local folders. Copy, rename and upload with the same keys — and a real terminal is one tab away.',
+    keys: ['⌘4'],
+    image: remote,
+    alt: 'A local project folder next to a web server over SFTP',
+  },
+  {
+    id: 'phone',
+    eyebrow: 'iPhone to Mac',
+    title: 'Your photos.\nNo cable.',
+    body: 'Open RouteFM on your iPhone and its library appears on your Mac. Pick, preview and copy originals over Wi‑Fi — even with the phone’s screen locked.',
+    keys: ['⌘3'],
+    image: phone,
+    alt: 'Photos from an iPhone listed in RouteFM on the Mac',
+  },
+];
+---
+
+<Base dark>
+  <div class="home">
+    <section class="hero">
+      <p class="eyebrow">For Mac and iPhone</p>
+      <h1>Every file.<br />Two panes.</h1>
+      <p class="lede">{site.tagline}</p>
+      <GetRouteFM />
+      <div class="hero-window" data-tilt>
+        <Picture src={files} formats={formats} widths={widths} sizes="(min-width: 1100px) 1100px, 94vw" alt="The RouteFM window with two folders side by side" loading="eager" fetchpriority="high" />
+      </div>
+    </section>
+
+    <section class="story" aria-label="Features">
+      <div class="steps">
+        {chapters.map((chapter, index) => (
+          <article class="step" data-step={index}>
+            <p class="eyebrow">{chapter.eyebrow}</p>
+            <h2>{chapter.title.split('\n').map((line, i) => (i ? <><br />{line}</> : line))}</h2>
+            <p>{chapter.body}</p>
+            <p class="keys">{chapter.keys.map((key) => <kbd>{key}</kbd>)}</p>
+            <div class="step-image">
+              <Picture src={chapter.image} formats={formats} widths={widths} sizes="92vw" alt={chapter.alt} loading="lazy" />
+            </div>
+          </article>
+        ))}
+      </div>
+      <div class="stage" aria-hidden="true">
+        <div class="stage-inner">
+          {chapters.map((chapter, index) => (
+            <div class="frame" data-frame={index}>
+              <Picture src={chapter.image} formats={formats} widths={widths} sizes={windowSizes} alt="" loading="lazy" />
+            </div>
+          ))}
+          <div class="plan" data-plan>
+            <Picture src={plan} formats={formats} widths={[640, 1280]} sizes="(min-width: 1100px) 26vw, 60vw" alt="" loading="lazy" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="privacy">
+      <p class="eyebrow">Privacy</p>
+      <h2>Your files stay yours.</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>Names, not contents</h3>
+          <p>When you use Claude or OpenAI, RouteFM sends file names, sizes and dates — never what’s inside your files.</p>
+        </div>
+        <div class="card">
+          <h3>Or nothing at all</h3>
+          <p>Point RouteFM at a model on your own Mac, such as Ollama, and nothing leaves it. Similar photos are always found on‑device.</p>
+        </div>
+        <div class="card">
+          <h3>No accounts, no tracking</h3>
+          <p>No sign‑up, analytics or ads. Keys and passwords live in your Keychain. <a href="/privacy">Privacy Policy</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing">
+      <img src="/icon.png" alt="" width="96" height="96" />
+      <h2>RouteFM</h2>
+      <p>One app for Mac, iPhone and iPad.</p>
+      <GetRouteFM />
+      <p class="requirements">Requires macOS 26 or iOS 26 and later.</p>
+    </section>
+  </div>
+</Base>
+
+<script>
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Hero: the window starts tilted back and lies flat as it scrolls into view.
+  const hero = document.querySelector<HTMLElement>('[data-tilt]');
+  if (hero && !reduceMotion) {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const rect = hero.getBoundingClientRect();
+      const progress = Math.min(Math.max(1 - (rect.top - window.innerHeight * 0.15) / (window.innerHeight * 0.6), 0), 1);
+      hero.style.setProperty('--p', progress.toFixed(3));
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    update();
+  } else {
+    hero?.style.setProperty('--p', '1');
+  }
+
+  // Story: the step in the middle of the screen picks the picture on the sticky stage.
+  const stage = document.querySelector<HTMLElement>('.stage');
+  const steps = [...document.querySelectorAll<HTMLElement>('[data-step]')];
+  const show = (index: number) => {
+    stage?.style.setProperty('--active', String(index));
+    document.querySelectorAll<HTMLElement>('[data-frame]').forEach((frame) => {
+      const offset = Number(frame.dataset.frame) - index;
+      frame.dataset.state = offset === 0 ? 'active' : offset < 0 ? 'before' : 'after';
+    });
+    steps.forEach((step) => step.classList.toggle('is-active', Number(step.dataset.step) === index));
+    stage?.querySelector<HTMLElement>('[data-plan]')?.classList.toggle('is-visible', index === 1);
+  };
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) show(Number((entry.target as HTMLElement).dataset.step));
+      }
+    },
+    { rootMargin: '-45% 0px -45% 0px' },
+  );
+  steps.forEach((step) => observer.observe(step));
+  show(0);
+</script>
+
+<style>
+  /* The home page is dark, like the app's screenshots. */
+  .home {
+    --home-bg: #000;
+    --home-text: #f5f5f7;
+    --home-soft: #a1a1a6;
+    --home-card: #161617;
+    background: var(--home-bg);
+    color: var(--home-text);
+    overflow-x: clip;
+  }
+
+  .eyebrow {
+    margin: 0 0 0.6rem;
+    color: var(--amber);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  h1,
+  h2 {
+    margin: 0;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+  }
+
+  /* Hero */
+
+  .hero {
+    padding: 5rem 1rem 0;
+    text-align: center;
+  }
+
+  .hero h1 {
+    font-size: clamp(3rem, 9vw, 6rem);
+  }
+
+  .lede {
+    max-width: 36rem;
+    margin: 1.25rem auto 0;
+    color: var(--home-soft);
+    font-size: clamp(1.1rem, 2vw, 1.35rem);
+  }
+
+  .hero-window {
+    --p: 0;
+    max-width: 1100px;
+    margin: 4rem auto 0;
+    perspective: 2400px;
+  }
+
+  .hero-window :global(img),
+  .frame :global(img),
+  .step-image :global(img),
+  .plan :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .hero-window :global(picture) {
+    display: block;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 40px 120px rgb(85 100 255 / 0.25), 0 0 0 1px rgb(255 255 255 / 0.08);
+    transform-origin: 50% 100%;
+    transform: rotateX(calc((1 - var(--p)) * 32deg)) scale(calc(0.86 + var(--p) * 0.14));
+    opacity: calc(0.4 + var(--p) * 0.6);
+  }
+
+  /* Story */
+
+  .story {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 90rem;
+    margin: 0 auto;
+    padding: 6rem 1rem 2rem;
+  }
+
+  .step {
+    padding: 3rem 0;
+  }
+
+  .step h2 {
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+  }
+
+  .step p {
+    max-width: 30rem;
+    color: var(--home-soft);
+    font-size: 1.15rem;
+  }
+
+  .keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .keys kbd {
+    border-color: #3a3a3c;
+    background: #1c1c1e;
+    color: var(--home-text);
+  }
+
+  .step-image {
+    margin-top: 2rem;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
+  }
+
+  .stage {
+    display: none;
+  }
+
+  @media (min-width: 1100px) {
+    .story {
+      grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+      gap: 4rem;
+      padding: 10rem clamp(2rem, 5vw, 5rem) 2rem;
+    }
+
+    .step {
+      min-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0.3;
+      transition: opacity 0.5s ease;
+    }
+
+    .step.is-active {
+      opacity: 1;
+    }
+
+    .step-image {
+      display: none;
+    }
+
+    .stage {
+      display: block;
+      grid-column: 2;
+      grid-row: 1;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      perspective: 2600px;
+    }
+
+    .stage-inner {
+      position: relative;
+      top: 50%;
+      transform: translateY(-50%);
+      aspect-ratio: 1440 / 820;
+    }
+
+    .frame {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 30px 100px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.08);
+      transition: opacity 0.8s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+      transform-origin: 0% 50%;
+    }
+
+    .frame[data-state='before'] {
+      opacity: 0;
+      transform: translateX(-6%) rotateY(18deg) scale(0.9);
+    }
+
+    .frame[data-state='after'] {
+      opacity: 0;
+      transform: translateX(8%) rotateY(-24deg) scale(0.9);
+    }
+
+    .frame[data-state='active'] {
+      opacity: 1;
+      transform: none;
+    }
+
+    .plan {
+      position: absolute;
+      right: 3%;
+      bottom: -8%;
+      width: 46%;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.12);
+      opacity: 0;
+      transform: translateY(12%) scale(0.95);
+      transition: opacity 0.6s ease 0.25s, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s;
+    }
+
+    .plan.is-visible {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .frame,
+    .plan,
+    .step {
+      transition: none;
+    }
+  }
+
+  /* Privacy */
+
+  .privacy {
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: 6rem 1rem;
+    text-align: center;
+  }
+
+  .privacy h2,
+  .closing h2 {
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 1rem;
+    margin-top: 3rem;
+    text-align: left;
+  }
+
+  .card {
+    padding: 1.75rem;
+    border-radius: 18px;
+    background: var(--home-card);
+  }
+
+  .card h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
+  }
+
+  .card p {
+    margin: 0;
+    color: var(--home-soft);
+  }
+
+  .card a {
+    color: #8f99ff;
+  }
+
+  /* Closing */
+
+  .closing {
+    padding: 4rem 1rem 7rem;
+    text-align: center;
+  }
+
+  .closing p {
+    margin: 0.75rem 0 0;
+    color: var(--home-soft);
+    font-size: 1.2rem;
+  }
+
+  .closing .requirements {
+    margin-top: 1.5rem;
+    font-size: 0.9rem;
+  }
+</style>

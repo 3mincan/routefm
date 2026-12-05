@@ -1,0 +1,94 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "CFBundleDisplayName": {
+      "shouldTranslate": false
+    },
+    "CFBundleName": {
+      "shouldTranslate": false
+    },
+    "NSLocalNetworkUsageDescription": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RouteFM teilt deine Fotos und Videos über das lokale Netzwerk mit RouteFM auf deinem Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RouteFM comparte tus fotos y vídeos con RouteFM en tu Mac a través de la red local."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RouteFM partage vos photos et vidéos avec RouteFM sur votre Mac via le réseau local."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RouteFMは、ローカルネットワーク経由でMacのRouteFMと写真やビデオを共有します。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RouteFM, fotoğraflarınızı ve videolarınızı yerel ağ üzerinden Mac'inizdeki RouteFM ile paylaşır."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RouteFM 通过本地网络与你 Mac 上的 RouteFM 共享你的照片和视频。"
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryUsageDescription": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RouteFM zeigt deine Fotos und Videos auf deinem Mac, wenn du den drahtlosen Zugriff einschaltest."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RouteFM muestra tus fotos y vídeos en tu Mac cuando activas el acceso inalámbrico."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RouteFM affiche vos photos et vidéos sur votre Mac lorsque vous activez l’accès sans fil."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ワイヤレスアクセスをオンにすると、RouteFMはMacにあなたの写真とビデオを表示します。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kablosuz erişimi açtığınızda RouteFM fotoğraflarınızı ve videolarınızı Mac'inizde gösterir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启无线访问后，RouteFM 会在你的 Mac 上显示你的照片和视频。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

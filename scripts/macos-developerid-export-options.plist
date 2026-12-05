@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Used by scripts/release-macos.sh: Developer ID signing, not an App Store package. -->
+<plist version="1.0">
+<dict>
+    <key>method</key>
+    <string>developer-id</string>
+    <key>signingStyle</key>
+    <string>manual</string>
+    <key>teamID</key>
+    <string>QFY9689V27</string>
+    <key>signingCertificate</key>
+    <string>Developer ID Application</string>
+    <key>destination</key>
+    <string>export</string>
+    <!-- The app shares its iPhone pairing secret through iCloud, and a Developer ID build needs a
+         MAC_APP_DIRECT profile for that entitlement. Create it once with:
+         asc signing fetch --bundle-id com.redsoft.routefm --profile-type MAC_APP_DIRECT \
+           --certificate-type DEVELOPER_ID_APPLICATION --output .asc/signing -->
+    <key>provisioningProfiles</key>
+    <dict>
+        <key>com.redsoft.routefm</key>
+        <string>RouteFM DIRECT</string>
+    </dict>
+</dict>
+</plist>

@@ -1,0 +1,195 @@
+/* Brand colors come from the app icon (scripts/render-icon.swift). */
+:root {
+  --indigo: #5564ff;
+  --indigo-deep: #1b1c5e;
+  --amber: #ffb340;
+  --amber-deep: #ff8d28;
+
+  --bg: #ffffff;
+  --bg-soft: #f5f5f7;
+  --text: #1d1d1f;
+  --text-soft: #6e6e73;
+  --line: #d2d2d7;
+  --link: #3a46e0;
+
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  --measure: 44rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d0e1f;
+    --bg-soft: #17182e;
+    --text: #f5f5f7;
+    --text-soft: #a1a1aa;
+    --line: #2c2d4a;
+    --link: #8f99ff;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #000;
+  --bg-soft: #161617;
+  --text: #f5f5f7;
+  --text-soft: #a1a1a6;
+  --line: #2c2c2e;
+  --link: #8f99ff;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.55 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+code,
+kbd {
+  font-family: var(--mono);
+  font-size: 0.88em;
+}
+
+kbd {
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--bg-soft);
+}
+
+/* Header and footer */
+
+.site-header,
+.site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 1rem 1rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.brand:hover {
+  text-decoration: none;
+}
+
+.site-header nav {
+  display: flex;
+  gap: 1.25rem;
+  font-size: 0.94rem;
+}
+
+.site-header nav a {
+  color: var(--text-soft);
+}
+
+.site-header nav a[aria-current='page'] {
+  color: var(--text);
+}
+
+main {
+  flex: 1;
+  width: 100%;
+}
+
+.site-footer {
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  color: var(--text-soft);
+  font-size: 0.85rem;
+}
+
+/* Text pages */
+
+.prose {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 2.5rem 1rem 4rem;
+}
+
+.prose h1 {
+  margin: 0 0 0.25rem;
+  font-size: clamp(2rem, 5vw, 2.6rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.prose .meta {
+  margin: 0 0 2rem;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+
+.prose h2 {
+  margin: 2.5rem 0 0.5rem;
+  font-size: 1.35rem;
+  letter-spacing: -0.01em;
+}
+
+.prose h3 {
+  margin: 1.75rem 0 0.25rem;
+  font-size: 1.06rem;
+}
+
+.prose ul {
+  padding-left: 1.25rem;
+}
+
+.prose li + li {
+  margin-top: 0.35rem;
+}
+
+/* Short centered pages (404) */
+
+.simple-hero {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 5rem 1rem;
+  text-align: center;
+}
+
+.simple-hero h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(2.6rem, 8vw, 4rem);
+  letter-spacing: -0.03em;
+}
+
+.simple-hero p {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 1.2rem;
+}
+

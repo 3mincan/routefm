@@ -1,0 +1,89 @@
+---
+/** How to get the app: the Homebrew command (with a copy button) and the DMG for Mac, the App Store for iPhone. */
+import { site } from '../site';
+---
+
+<div class="get">
+  <div class="brew">
+    <code>{site.brewInstall}</code>
+    <button type="button" class="copy" data-copy={site.brewInstall} aria-label="Copy the install command">Copy</button>
+  </div>
+  <p class="alt">
+    or <a href={site.macDownload}>download the DMG</a> · iPhone: coming soon to the App Store
+  </p>
+</div>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.get .copy')) {
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? '');
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = 'Press ⌘C';
+        const code = button.previousElementSibling;
+        if (code) getSelection()?.selectAllChildren(code);
+      }
+      setTimeout(() => (button.textContent = 'Copy'), 2000);
+    });
+  }
+</script>
+
+<style>
+  .get {
+    margin-top: 2rem;
+  }
+
+  .brew {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 100%;
+    padding: 0.45rem 0.45rem 0.45rem 1.1rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 8%);
+    border: 1px solid rgb(255 255 255 / 14%);
+  }
+
+  .brew code {
+    /* Flex items don't shrink below their text by default: let the command scroll on a phone. */
+    min-width: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+    font: 0.95rem var(--mono);
+    color: #f5f5f7;
+    background: none;
+    padding: 0;
+  }
+
+  .brew code::before {
+    content: '$ ';
+    color: var(--amber);
+  }
+
+  .copy {
+    flex: none;
+    padding: 0.45rem 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--amber), var(--amber-deep));
+    color: #1d1d1f;
+    font: 600 0.9rem var(--font);
+    cursor: pointer;
+  }
+
+  .copy:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 2px;
+  }
+
+  .alt {
+    margin: 0.9rem 0 0;
+    font-size: 0.95rem;
+    color: #a1a1a6;
+  }
+
+  .alt a {
+    color: var(--amber);
+  }
+</style>

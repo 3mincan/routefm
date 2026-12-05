@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  App privacy manifest, shared by both targets (they both take Apps/Shared).
+
+  Only APIs the app really uses are declared; every reason maps to a concrete code path:
+  • UserDefaults    — Settings, pane layout, AI provider/model choices (SettingsKey).
+  • File timestamps — file listing shows dates and sizes, transfers compare them, and the AI
+                      assistants include them in the folder listings they send to the model.
+  • Disk space      — not declared: no local volume-capacity API is used anywhere. If the UI ever
+                      shows free space, add NSPrivacyAccessedAPICategoryDiskSpace with E174.1
+                      (display to the user) or 85F4.1 (check before writing).
+  • System boot time / active keyboards — not used.
+-->
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<!-- Settings and window state, read and written only by this app. -->
+				<string>CA92.1</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<!-- Dates, sizes and types of the folders and files the user opened (panel, drag & drop,
+				     security-scoped bookmarks): listing, comparing and transferring them. -->
+				<string>3B52.1</string>
+				<!-- Files inside the app's own container: download cache, app trash and temporary copies. -->
+				<string>C617.1</string>
+				<!-- Dates shown in the file list, preview and inspector. -->
+				<string>DDA9.1</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

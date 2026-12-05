@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Pairing secret for wireless iPhone access; shared with the iOS app (same Apple Account only). -->
+	<key>com.apple.developer.ubiquity-kvstore-identifier</key>
+	<string>$(TeamIdentifierPrefix)com.redsoft.routefm</string>
+	<!-- No app-sandbox / user-selected / bookmarks entitlements: the direct-download build is
+	     unsandboxed so the browser and "search everywhere" can reach the whole disk. -->
+</dict>
+</plist>
