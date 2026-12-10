@@ -90,31 +90,38 @@ public actor FileSearchIndex {
         }
     }
 
-    /// Matches the published entries; nothing here touches the disk. `within` keeps only items under
-    /// that folder, so one index answers both a folder-scoped and an everywhere search.
+    /// Matches the published entries, best match first; nothing here touches the disk. `within` keeps
+    /// only items under that folder, so one index answers both a folder-scoped and an everywhere search.
     public func search(
         _ query: String,
         filters: SearchFilters = SearchFilters(),
         within root: URL? = nil,
         limit: Int = 2_000
     ) -> [FileItem] {
-        let needle = Self.fold(query.trimmingCharacters(in: .whitespacesAndNewlines))
+        let query = SearchQuery(query)
         let since = filters.age.startDate()
         let sizeRange = filters.size.range
         let rootPrefix = root.map(Self.prefix(of:))
-        var results: [FileItem] = []
-        results.reserveCapacity(min(limit, 256))
+        let now = Date()
+        // A short query can match most of the disk; past this many matches the best ones are already in.
+        let gatherLimit = query.isEmpty ? limit : max(limit * 10, 20_000)
+        var scored: [(item: FileItem, score: Double)] = []
+        scored.reserveCapacity(min(gatherLimit, 256))
 
         for position in entries.indices {
             let item = entries[position]
             if let rootPrefix, !item.url.path.hasPrefix(rootPrefix) { continue }
             if !filters.includesHiddenFiles, item.isHidden { continue }
             guard filters.matches(item, since: since, sizeRange: sizeRange) else { continue }
-            if !needle.isEmpty, !foldedNames[position].contains(needle) { continue }
-            results.append(item)
-            if results.count >= limit { break }
+            if query.isEmpty {
+                scored.append((item, 0))
+            } else if let score = query.score(item, folded: foldedNames[position], now: now) {
+                scored.append((item, score))
+            }
+            if scored.count >= gatherLimit { break }
         }
-        return results
+        // A blank query lists in walk order; anything typed comes back best match first.
+        return query.isEmpty ? scored.prefix(limit).map(\.item) : SearchQuery.ordered(scored, limit: limit)
     }
 
     // MARK: Building
@@ -217,6 +224,6 @@ public actor FileSearchIndex {
     }
 
     static func fold(_ name: String) -> String {
-        name.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
+        SearchQuery.fold(name)
     }
 }

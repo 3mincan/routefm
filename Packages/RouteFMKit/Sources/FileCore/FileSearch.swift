@@ -123,7 +123,7 @@ public struct FileSearch: Sendable {
     ) -> AsyncThrowingStream<[FileItem], Error> {
         AsyncThrowingStream { continuation in
             let task = Task.detached(priority: .userInitiated) {
-                let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+                let query = SearchQuery(query)
                 let since = filters.age.startDate()
                 let sizeRange = filters.size.range
 
@@ -152,7 +152,7 @@ public struct FileSearch: Sendable {
                     }
                     if !filters.includesHiddenFiles, item.isHidden { continue }
                     guard filters.matches(item, since: since, sizeRange: sizeRange) else { continue }
-                    if !trimmed.isEmpty, !Self.matches(trimmed, item.name) { continue }
+                    if !query.matches(item.name) { continue }
 
                     batch.append(item)
                     found += 1
@@ -172,8 +172,8 @@ public struct FileSearch: Sendable {
         }
     }
 
-    /// Case-, diacritic- and width-insensitive substring match, like Finder's search field.
+    /// Every word of `query` in `name`, ignoring case, diacritics and width, like Finder's search field.
     static func matches(_ query: String, _ name: String) -> Bool {
-        name.range(of: query, options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive]) != nil
+        SearchQuery(query).matches(name)
     }
 }

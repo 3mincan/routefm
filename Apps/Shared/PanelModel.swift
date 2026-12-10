@@ -29,6 +29,12 @@ final class PanelModel {
             if options.showsHiddenFiles != oldValue.showsHiddenFiles {
                 searchFilters.includesHiddenFiles = options.showsHiddenFiles
             }
+            // Choosing a column while results are listed sorts the results by it, without searching again.
+            if isSearching, options.showsHiddenFiles == oldValue.showsHiddenFiles {
+                sortsByRelevance = false
+                items = DirectoryLister.sorted(items, options: options)
+                return
+            }
             reload()
         }
     }
@@ -62,6 +68,8 @@ final class PanelModel {
     private(set) var isSearchComplete = false
     /// "Everywhere" searches are waiting for the index's first walk (or a rebuild) to finish.
     private(set) var isIndexing = false
+    /// Search results are listed best match first until a column is chosen to sort them by.
+    private(set) var sortsByRelevance = false
     /// The folder the topmost open search is scoped to; kept so Scope can narrow the results.
     private(set) var searchDirectory: URL?
     /// The app's shared `FileSearchIndex`, handed over by `AppModel`; nil until then.
@@ -206,6 +214,7 @@ final class PanelModel {
     private func startSearch(in directory: URL) {
         searchTask?.cancel()
         loadTask?.cancel()
+        if !isSearching { sortsByRelevance = true }
         isSearching = true
         isSearchComplete = false
         searchDirectory = directory
@@ -250,7 +259,7 @@ final class PanelModel {
         do {
             for try await batch in spotlight.results(for: query, in: directory, filters: filters) {
                 guard !Task.isCancelled else { return }
-                items = DirectoryLister.sorted(batch, options: options)
+                items = arranged(batch, ranked: true, query: query)
                 error = nil
                 needsAccess = false
             }
@@ -304,7 +313,7 @@ final class PanelModel {
             let results = await index.search(query, filters: filters, within: root)
             let building = await index.isBuilding
             guard !Task.isCancelled else { return }
-            items = DirectoryLister.sorted(results, options: options)
+            items = arranged(results, ranked: true, query: query)
             error = nil
             needsAccess = false
             isIndexing = building
@@ -315,6 +324,23 @@ final class PanelModel {
         }
     }
 
+    /// Search results in the order the pane shows them: best match first, or by the chosen column.
+    /// `ranked` says the engine already ordered them (Spotlight and the index); a walk's are not.
+    private func arranged(_ results: [FileItem], ranked: Bool, query: String) -> [FileItem] {
+        guard sortsByRelevance else { return DirectoryLister.sorted(results, options: options) }
+        if ranked { return results }
+        let searchQuery = SearchQuery(query)
+        // A blank query with only filters has nothing to rank by.
+        return searchQuery.isEmpty ? DirectoryLister.sorted(results, options: options) : searchQuery.ranked(results)
+    }
+
+    /// Switches listed search results from best-match order to the pane's sort column.
+    func sortByColumn() {
+        guard sortsByRelevance else { return }
+        sortsByRelevance = false
+        items = DirectoryLister.sorted(items, options: options)
+    }
+
     /// A folder the index does not cover: walk it on disk and show matches as they arrive.
     private func runWalkSearch(in directory: URL, query: String, filters: SearchFilters) async {
         isIndexing = false
@@ -323,7 +349,7 @@ final class PanelModel {
             for try await batch in searcher.results(for: query, in: directory, filters: filters) {
                 guard !Task.isCancelled else { return }
                 found.append(contentsOf: batch)
-                items = DirectoryLister.sorted(found, options: options)
+                items = arranged(found, ranked: false, query: query)
                 error = nil
                 needsAccess = false
             }
@@ -396,6 +422,7 @@ final class PanelModel {
         searchTask = nil
         // Clear the flag first: emptying the query must not start another search.
         isSearching = false
+        sortsByRelevance = false
         isSearchComplete = false
         isIndexing = false
         searchDirectory = nil

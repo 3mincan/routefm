@@ -13,18 +13,45 @@ public struct SpotlightSearch: Sendable {
         FileManager.default.fileExists(atPath: "/.Spotlight-V100")
     }
 
-    /// Streams matching items: one batch when Spotlight has gathered, more when the index changes.
+    /// Streams matching items, best match first: a batch on each tick while Spotlight gathers, and a
+    /// last one when it is done.
+    ///
+    /// Spotlight only narrows the candidates (every word somewhere in the name); `SearchQuery` decides
+    /// the final match and the order. Spotlight returns matches in no useful order, so all of them are
+    /// read and ranked rather than the first `filters.limit`, which would drop the best ones.
     public func results(
         for query: String,
         in directory: URL?,
         filters: SearchFilters = SearchFilters()
     ) -> AsyncThrowingStream<[FileItem], Error> {
-        stream(
-            predicate: { NSPredicate(format: "kMDItemFSName LIKE[c] %@", "*\(query)*") },
+        let query = SearchQuery(query)
+        let patterns = query.words.map(Self.likePattern(for:))
+        return stream(
+            predicate: {
+                let parts = patterns.map { NSPredicate(format: "kMDItemFSName LIKE[cd] %@", $0) }
+                return parts.count == 1 ? parts[0] : NSCompoundPredicate(andPredicateWithSubpredicates: parts)
+            },
             in: directory,
             filters: filters,
-            newestFirst: false
+            ranking: .relevance(query)
         )
+    }
+
+    /// `*word*`, with every i or ı turned into a wildcard: Spotlight's diacritic folding does not join
+    /// the Turkish dotless ı and i, and it has no one-letter wildcard, so `isik` asks for `*s*k*` and
+    /// `SearchQuery` checks the real letters afterwards.
+    static func likePattern(for word: String) -> String {
+        var pattern = "*"
+        for character in word {
+            switch character {
+            case "i", "ı", "I", "İ", "*", "?", "\\":
+                if !pattern.hasSuffix("*") { pattern.append("*") }
+            default:
+                pattern.append(character)
+            }
+        }
+        if !pattern.hasSuffix("*") { pattern.append("*") }
+        return pattern
     }
 
     /// Finder's Recents: items changed in the last `days`, newest first.
@@ -34,7 +61,7 @@ public struct SpotlightSearch: Sendable {
             predicate: { NSPredicate(format: "kMDItemFSContentChangeDate >= %@", start as NSDate) },
             in: directory,
             filters: SearchFilters(limit: limit),
-            newestFirst: true
+            ranking: .newestFirst
         )
     }
 
@@ -43,7 +70,7 @@ public struct SpotlightSearch: Sendable {
         predicate: @escaping @Sendable () -> NSPredicate,
         in directory: URL?,
         filters: SearchFilters,
-        newestFirst: Bool
+        ranking: SpotlightRanking
     ) -> AsyncThrowingStream<[FileItem], Error> {
         AsyncThrowingStream { continuation in
             // The query lives on the main actor; the stream only hands over a handle to stop it.
@@ -59,7 +86,7 @@ public struct SpotlightSearch: Sendable {
                     predicate: predicate(),
                     directory: directory,
                     filters: filters,
-                    newestFirst: newestFirst,
+                    ranking: ranking,
                     continuation: continuation
                 )
                 handle.runner = runner
@@ -67,6 +94,14 @@ public struct SpotlightSearch: Sendable {
             }
         }
     }
+}
+
+/// How a query orders what it publishes.
+enum SpotlightRanking: Sendable {
+    /// Best match for the typed text first.
+    case relevance(SearchQuery)
+    /// Most recently changed first (Recents).
+    case newestFirst
 }
 
 /// Holds the running query so the stream's termination handler can stop it without touching the query
@@ -82,27 +117,36 @@ private final class RunnerHandle {
 private final class SpotlightQueryRunner {
     private let query = NSMetadataQuery()
     private let filters: SearchFilters
-    private let newestFirst: Bool
+    private let ranking: SpotlightRanking
     private let continuation: AsyncThrowingStream<[FileItem], Error>.Continuation
     private var observers: [NSObjectProtocol] = []
     private var ticker: Timer?
     private var lastPublished = -1
     private var isStopped = false
+    /// Each result read once, by path: reading attributes is the slow part, and every tick re-reads
+    /// the growing result set. Nil marks a result the filters or the query rejected.
+    private var cache: [String: (item: FileItem, score: Double)?] = [:]
+    private let now = Date()
+
+    /// The most results read and ranked; a one-letter query can match a large part of the disk, and
+    /// past this many the best matches are already among them.
+    private static let relevanceScanLimit = 20_000
 
     init(
         predicate: NSPredicate,
         directory: URL?,
         filters: SearchFilters,
-        newestFirst: Bool,
+        ranking: SpotlightRanking,
         continuation: AsyncThrowingStream<[FileItem], Error>.Continuation
     ) {
         self.filters = filters
-        self.newestFirst = newestFirst
+        self.ranking = ranking
         self.continuation = continuation
         query.predicate = predicate
         query.searchScopes = [directory ?? URL(filePath: NSHomeDirectory(), directoryHint: .isDirectory)]
+        query.valueListAttributes = Self.attributes
         // No sort descriptors on purpose: sorting makes Spotlight gather every match before it reports
-        // anything, which leaves broad queries blank for seconds. Newest-first lists sort their batch.
+        // anything, which leaves broad queries blank for seconds. Results are ranked here instead.
         query.notificationBatchingInterval = 0.2
     }
 
@@ -140,15 +184,39 @@ private final class SpotlightQueryRunner {
     private func publish(finished: Bool) {
         guard !isStopped else { return }
         query.disableUpdates()
+        let resultCount = query.resultCount
+        if !finished, resultCount == lastPublished {
+            // Nothing new since the last batch: do not make the UI redraw the same list.
+            query.enableUpdates()
+            return
+        }
+        lastPublished = resultCount
+        let scanLimit = switch ranking {
+        case .relevance: Self.relevanceScanLimit
         // Newest-first lists sort after reading, so they read a wider slice than they show.
-        let scanLimit = newestFirst ? min(filters.limit * 5, 2_000) : filters.limit
-        var items: [FileItem] = []
-        items.reserveCapacity(min(query.resultCount, scanLimit))
-        for position in 0..<query.resultCount where items.count < scanLimit {
+        case .newestFirst: min(filters.limit * 5, 2_000)
+        }
+        var scored: [(item: FileItem, score: Double)] = []
+        scored.reserveCapacity(min(resultCount, scanLimit))
+        for position in 0..<min(resultCount, scanLimit) {
             guard let metadata = query.result(at: position) as? NSMetadataItem,
-                  let item = Self.item(from: metadata, filters: filters)
+                  let path = metadata.value(forAttribute: NSMetadataItemPathKey) as? String
             else { continue }
-            items.append(item)
+            let entry: (item: FileItem, score: Double)?
+            if let cached = cache[path] {
+                entry = cached
+            } else {
+                entry = item(at: position, path: path).flatMap { item in
+                    switch ranking {
+                    case .relevance(let searchQuery):
+                        searchQuery.score(item, now: now).map { (item, $0) }
+                    case .newestFirst:
+                        (item, item.modificationDate?.timeIntervalSinceReferenceDate ?? 0)
+                    }
+                }
+                cache[path] = .some(entry)
+            }
+            if let entry { scored.append(entry) }
         }
         query.enableUpdates()
 
@@ -156,49 +224,49 @@ private final class SpotlightQueryRunner {
             continuation.finish()
             return
         }
-        if newestFirst {
-            items.sort { ($0.modificationDate ?? .distantPast) > ($1.modificationDate ?? .distantPast) }
-            items = Array(items.prefix(filters.limit))
-        }
-        let count = items.count
-        if !finished {
-            // Nothing new since the last batch: do not make the UI re-sort the same list.
-            guard count != lastPublished else { return }
-            lastPublished = count
-        }
-        continuation.yield(items)
-        // Done when Spotlight stopped gathering, or when the caller already has the number of results it
-        // asked for: there is nothing left to wait for, so the query is stopped instead of kept running.
-        if finished || (filters.limit > 0 && items.count >= filters.limit) {
+        continuation.yield(SearchQuery.ordered(scored, limit: filters.limit))
+        // Done when Spotlight stopped gathering, or when it already holds more than will ever be read:
+        // there is nothing left to wait for, so the query is stopped instead of kept running.
+        if finished || resultCount >= scanLimit {
             continuation.finish()
             stop()
         }
     }
 
-    private static func item(from metadata: NSMetadataItem, filters: SearchFilters) -> FileItem? {
-        guard let path = metadata.value(forAttribute: NSMetadataItemPathKey) as? String else { return nil }
+    /// Builds the result at `position` from the query's value lists. Reading attributes off each
+    /// `NSMetadataItem` costs a round trip to Spotlight per value (seconds for a few thousand results);
+    /// value lists arrive with the results.
+    private func item(at position: Int, path: String) -> FileItem? {
         let url = URL(filePath: path)
-        let name = metadata.value(forAttribute: NSMetadataItemFSNameKey) as? String ?? url.lastPathComponent
-        let contentType = metadata.value(forAttribute: NSMetadataItemContentTypeKey) as? String
-        let types = metadata.value(forAttribute: NSMetadataItemContentTypeTreeKey) as? [String] ?? []
-        let isDirectory = types.contains("public.folder")
+        let name = url.lastPathComponent
         let isHidden = name.hasPrefix(".")
         if !filters.includesHiddenFiles, isHidden { return nil }
+        let types = value(NSMetadataItemContentTypeTreeKey, at: position) as? [String] ?? []
 
         let item = FileItem(
             url: url,
             name: name,
-            isDirectory: isDirectory,
+            isDirectory: types.contains("public.folder"),
             isHidden: isHidden,
             isPackage: types.contains("com.apple.application-bundle") || types.contains("com.apple.package"),
-            size: (metadata.value(forAttribute: NSMetadataItemFSSizeKey) as? NSNumber).map { Int64(truncating: $0) },
-            modificationDate: metadata.value(forAttribute: NSMetadataItemFSContentChangeDateKey) as? Date,
-            contentType: contentType,
-            creationDate: metadata.value(forAttribute: NSMetadataItemFSCreationDateKey) as? Date
+            size: (value(NSMetadataItemFSSizeKey, at: position) as? NSNumber).map { Int64(truncating: $0) },
+            modificationDate: value(NSMetadataItemFSContentChangeDateKey, at: position) as? Date,
+            contentType: value(NSMetadataItemContentTypeKey, at: position) as? String,
+            creationDate: value(NSMetadataItemFSCreationDateKey, at: position) as? Date
         )
         // Spotlight's predicate only knows the name or date; kind, size and hidden are checked here.
         guard filters.matches(item, since: filters.age.startDate(), sizeRange: filters.size.range) else { return nil }
         return item
     }
+
+    private func value(_ attribute: String, at position: Int) -> Any? {
+        query.value(ofAttribute: attribute, forResultAt: position)
+    }
+
+    /// Read through value lists, so every result's values come in bulk with the result set.
+    static let attributes = [
+        NSMetadataItemContentTypeKey, NSMetadataItemContentTypeTreeKey, NSMetadataItemFSSizeKey,
+        NSMetadataItemFSContentChangeDateKey, NSMetadataItemFSCreationDateKey,
+    ]
 }
 #endif

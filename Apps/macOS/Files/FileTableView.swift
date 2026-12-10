@@ -218,7 +218,9 @@ struct FileTableView: NSViewRepresentable {
             }
             let sort = NSSortDescriptor(key: FileColumn.allCases.first { $0.sortKey == panel.options.sortKey }?.rawValue ?? "name",
                                         ascending: panel.options.ascending)
-            if table.sortDescriptors != [sort] { table.sortDescriptors = [sort] }
+            // Results listed best match first show no column as sorted; clicking one sorts by it.
+            let wanted = panel.sortsByRelevance ? [] : [sort]
+            if table.sortDescriptors != wanted { table.sortDescriptors = wanted }
             syncSelection()
             if let renaming = panel.renamingID, editingURL == nil {
                 // Wait for the reload that brings in a new folder before editing it.
@@ -327,7 +329,8 @@ struct FileTableView: NSViewRepresentable {
         func tableView(_ tableView: NSTableView, sortDescriptorsDidChange oldDescriptors: [NSSortDescriptor]) {
             guard let descriptor = tableView.sortDescriptors.first,
                   let column = descriptor.key.flatMap(FileColumn.init(rawValue:)) else { return }
-            if panel.options.sortKey != column.sortKey || panel.options.ascending != descriptor.ascending {
+            if panel.sortsByRelevance || panel.options.sortKey != column.sortKey || panel.options.ascending != descriptor.ascending {
+                panel.sortByColumn()
                 panel.options.sortKey = column.sortKey
                 panel.options.ascending = descriptor.ascending
             }
