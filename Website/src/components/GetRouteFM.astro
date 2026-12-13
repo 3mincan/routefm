@@ -9,8 +9,9 @@ import { site } from '../site';
     <button type="button" class="copy" data-copy={site.brewInstall} aria-label="Copy the install command">Copy</button>
   </div>
   <p class="alt">
-    or <a href={site.macDownload}>download the DMG</a> · iPhone: coming soon to the App Store
+    or <a href={site.macDownload}>download the DMG</a> for Mac
   </p>
+  <a class="store" href={site.appStore}>Get it for iPhone and iPad on the App Store</a>
 </div>
 
 <script>
@@ -85,5 +86,25 @@ import { site } from '../site';
 
   .alt a {
     color: var(--amber);
+  }
+
+  .store {
+    display: inline-block;
+    margin-top: 1.25rem;
+    padding: 0.7rem 1.4rem;
+    border: 1px solid var(--amber);
+    border-radius: 999px;
+    color: var(--amber);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .store:hover {
+    background: rgb(255 255 255 / 8%);
+  }
+
+  .store:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 2px;
   }
 </style>

@@ -10,5 +10,7 @@ export const site = {
    *  Homebrew 7 loads casks from other taps only once they are trusted, hence `brew trust` first. */
   brewInstall: 'brew trust --cask 3mincan/routefm/routefm && brew install --cask 3mincan/routefm/routefm',
   macDownload: 'https://github.com/3mincan/homebrew-routefm/releases/latest/download/RouteFM.dmg',
+  /** No country in the link: Apple opens the visitor's own store. */
+  appStore: 'https://apps.apple.com/app/routefm/id6821637710',
   tagline: 'The keyboard-first, dual-pane file manager for Mac and iPhone — with an AI that plans, and you who decide.',
 };

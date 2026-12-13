@@ -22,7 +22,7 @@ brew trust --cask 3mincan/routefm/routefm && brew install --cask 3mincan/routefm
 
 or download the [DMG](https://github.com/3mincan/homebrew-routefm/releases/latest/download/RouteFM.dmg).
 
-**iPhone and iPad** (iOS 26 or later): coming soon to the App Store.
+**iPhone and iPad** (iOS 26 or later): [RouteFM on the App Store](https://apps.apple.com/app/routefm/id6821637710).
 
 ## Build from source
 
