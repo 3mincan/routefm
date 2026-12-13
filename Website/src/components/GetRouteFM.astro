@@ -11,7 +11,10 @@ import { site } from '../site';
   <p class="alt">
     or <a href={site.macDownload}>download the DMG</a> for Mac
   </p>
-  <a class="store" href={site.appStore}>Get it for iPhone and iPad on the App Store</a>
+  <a class="store" href={site.appStore}>
+    <!-- Apple's official badge, unmodified: its guidelines forbid recolouring or redrawing it. -->
+    <img src="/app-store-badge.svg" alt="Download on the App Store for iPhone and iPad" width="162" height="54" />
+  </a>
 </div>
 
 <script>
@@ -91,20 +94,17 @@ import { site } from '../site';
   .store {
     display: inline-block;
     margin-top: 1.25rem;
-    padding: 0.7rem 1.4rem;
-    border: 1px solid var(--amber);
-    border-radius: 999px;
-    color: var(--amber);
-    font-weight: 600;
-    text-decoration: none;
+    border-radius: 9px;
   }
 
-  .store:hover {
-    background: rgb(255 255 255 / 8%);
+  .store img {
+    display: block;
+    width: auto;
+    height: 54px;
   }
 
   .store:focus-visible {
     outline: 2px solid var(--amber);
-    outline-offset: 2px;
+    outline-offset: 4px;
   }
 </style>
