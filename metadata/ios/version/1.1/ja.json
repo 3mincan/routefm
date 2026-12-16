@@ -1,0 +1,8 @@
+{
+  "description": "iPhone版RouteFMは、iPhoneとMacのRouteFMをつなぎます。ケーブルもアップロードもクラウドも不要です。\n\nMacからワイヤレスでアクセス\n• iPhoneでRouteFMを開くと、写真とビデオがMacのパネルに表示されます\n• 好きなフォルダに直接コピーしたり、Macのアシスタントに「先週のビデオをコピー」と頼んだりできます\n• iPhoneをロックしてもコピーは続きます\n• Macから写真とビデオをiPhoneの写真ライブラリに直接送れます\n• 接続できるのは同じApple AccountでサインインしているMacだけ。ローカルネットワーク上の暗号化された接続を使います\n\nファイルもブラウズ\n• 「ファイル」Appから追加したフォルダを、サイズとあわせて一覧できます\n\niPhone版RouteFMは、Mac版RouteFMと組み合わせて使います。",
+  "keywords": "ファイラー,写真転送,ワイヤレス,Mac,写真,ビデオ,コピー,共有",
+  "promotionalText": "iPhoneでRouteFMを開くと、写真とビデオがMacに表示され、好きなフォルダにコピーできます。ケーブルもアップロードもクラウドも不要です。",
+  "supportUrl": "https://routefm.com/support",
+  "marketingUrl": "https://routefm.com",
+  "whatsNew": "1.1の新機能：\n• Macから写真とビデオをiPhoneの「写真」に直接送れるようになりました\n• iPhoneで撮った新しい写真が数秒でMacに表示されます\n• Macの小さなウインドウで各コピーの進行状況を確認し、キャンセルできます"
+}
