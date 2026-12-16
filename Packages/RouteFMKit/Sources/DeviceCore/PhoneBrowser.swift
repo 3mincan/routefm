@@ -44,12 +44,46 @@ public final class PhoneBrowser {
         }
     }
 
+    /// A copy in progress, for a progress window.
+    public struct Transfer: Equatable, Sendable {
+        public let deviceName: String
+        /// The Mac folder the files go to; `nil` when they go to the phone's Photos library.
+        public let destinationName: String?
+        public let total: Int
+        public internal(set) var completed = 0
+        public internal(set) var currentName: String?
+        /// Bytes of the current file received so far and its size; `nil` until the size is known.
+        public internal(set) var currentBytes: (received: Int64, size: Int64)?
+        /// The phone dropped off (Wi‑Fi); the copy resumes when it comes back.
+        public internal(set) var isWaitingForDevice = false
+        public internal(set) var isCancelling = false
+
+        /// 0…1 across all files, counting the current file's bytes.
+        public var fractionCompleted: Double {
+            guard total > 0 else { return 0 }
+            var current = 0.0
+            if let bytes = currentBytes, bytes.size > 0 { current = min(Double(bytes.received) / Double(bytes.size), 1) }
+            return min((Double(completed) + current) / Double(total), 1)
+        }
+
+        public var isToPhone: Bool { destinationName == nil }
+
+        public static func == (a: Transfer, b: Transfer) -> Bool {
+            a.deviceName == b.deviceName && a.destinationName == b.destinationName && a.total == b.total
+                && a.completed == b.completed && a.currentName == b.currentName
+                && a.currentBytes?.received == b.currentBytes?.received && a.currentBytes?.size == b.currentBytes?.size
+                && a.isWaitingForDevice == b.isWaitingForDevice && a.isCancelling == b.isCancelling
+        }
+    }
+
     public private(set) var devices: [Device] = []
     public private(set) var selectedDeviceID: String?
     public private(set) var state: State = .noDevice
     public private(set) var items: [DeviceMediaItem] = []
     /// Set when a phone is advertising RouteFM nearby but cannot be paired (another Apple Account).
     public private(set) var wirelessHint: String?
+    /// The copy in progress, if any; one at a time.
+    public private(set) var transfer: Transfer?
 
     @ObservationIgnored private let browser = ICDeviceBrowser()
     @ObservationIgnored private let delegate = Delegate()
@@ -63,6 +97,12 @@ public final class PhoneBrowser {
     @ObservationIgnored private var linkSecret: Data?
     /// Item ID → (device, the phone's own ID for it).
     @ObservationIgnored private var linkItems: [DeviceMediaItem.ID: (device: Device.ID, id: String)] = [:]
+    /// The phone's library revision when its list was last read.
+    @ObservationIgnored private var linkRevisions: [Device.ID: Int] = [:]
+    @ObservationIgnored private var isReloadingQuietly = false
+    @ObservationIgnored private var transferTask: Task<[URL], Error>?
+    /// The cable download in flight, so cancelling can stop it.
+    @ObservationIgnored private var cableProgress: Progress?
 
     #if DEBUG
     /// Marketing screenshots: shows a made-up phone with these items, without any device attached.
@@ -112,70 +152,258 @@ public final class PhoneBrowser {
     }
 
     /// Copies an item into `directory` and returns the new file's URL.
-    public func download(_ id: DeviceMediaItem.ID, to directory: URL, overwrite: Bool = false) async throws -> URL {
+    /// `progress` gets the bytes copied so far and the file's size.
+    public func download(
+        _ id: DeviceMediaItem.ID,
+        to directory: URL,
+        overwrite: Bool = false,
+        progress: (@MainActor @Sendable (_ received: Int64, _ size: Int64) -> Void)? = nil
+    ) async throws -> URL {
         if let link = linkItems[id] {
             guard let client = linkClients[link.device] else { throw Failure.itemUnavailable }
             do {
-                return try await client.download(link.id, to: directory, overwrite: overwrite)
+                return try await client.download(link.id, to: directory, overwrite: overwrite, progress: progress)
+            } catch is CancellationError {
+                await reopenAfterCancel(link.device, client)
+                throw CancellationError()
             } catch {
                 connectionFailed(link.device, error)
                 throw error
             }
         }
         guard let file = files[id] else { throw Failure.itemUnavailable }
+        try Task.checkCancellation()
         let options: [ICDownloadOption: Any] = [
             .downloadsDirectoryURL: directory,
             .overwrite: overwrite,
         ]
+        let size = file.fileSize
         let filename: String = try await withCheckedThrowingContinuation { continuation in
-            _ = file.requestDownload(options: options) { filename, error in
+            let request = file.requestDownload(options: options) { filename, error in
                 if let filename, error == nil {
                     continuation.resume(returning: filename)
                 } else {
                     continuation.resume(throwing: error ?? Failure.downloadFailed)
                 }
             }
+            cableProgress = request
+            if let request, let progress {
+                Self.observe(request, size: size, report: progress)
+            }
         }
+        cableProgress = nil
+        try Task.checkCancellation()
         return directory.appending(path: filename)
     }
 
-    /// Copies items into `directory`, one by one. For a Wi‑Fi phone the copy is announced first, so the
-    /// phone keeps sending with its screen locked; if the phone drops off anyway, the copy waits for it
-    /// to come back (up to five minutes) and resumes with the item that failed.
+    /// Forwards a cable download's progress until it finishes.
+    private static func observe(_ request: Progress, size: Int64, report: @escaping @MainActor @Sendable (Int64, Int64) -> Void) {
+        Task { @MainActor in
+            while !request.isFinished, !request.isCancelled {
+                report(Int64(request.fractionCompleted * Double(size)), size)
+                try? await Task.sleep(for: .milliseconds(200))
+            }
+        }
+    }
+
+    /// Copies items into `directory`, one by one, and publishes `transfer` while it runs. For a Wi‑Fi
+    /// phone the copy is announced first, so the phone keeps sending with its screen locked; if the phone
+    /// drops off anyway, the copy waits for it to come back (up to five minutes) and resumes with the
+    /// item that failed. `cancelTransfer()` stops it; the files copied until then are returned.
     /// Returns the new files.
     @discardableResult
     public func copy(
         _ ids: [DeviceMediaItem.ID],
         to directory: URL,
-        progress: @MainActor (_ done: Int, _ total: Int) -> Void = { _, _ in }
+        progress: @escaping @MainActor (_ done: Int, _ total: Int) -> Void = { _, _ in }
     ) async throws -> [URL] {
-        var copied: [URL] = []
-        let wirelessDevice = ids.first.flatMap { linkItems[$0]?.device }
-        if let wirelessDevice {
-            try? await linkClients[wirelessDevice]?.beginTransfer(itemCount: ids.count)
+        let names = Dictionary(items.map { ($0.id, $0.name) }, uniquingKeysWith: { a, _ in a })
+        let device = ids.first.flatMap { linkItems[$0]?.device } ?? selectedDeviceID
+        return try await run(
+            ids,
+            device: device,
+            wireless: ids.first.flatMap { linkItems[$0]?.device },
+            destinationName: directory.lastPathComponent,
+            name: { names[$0] },
+            progress: progress
+        ) { id, report in
+            try await self.download(id, to: directory, progress: report)
         }
-        for (index, id) in ids.enumerated() {
+    }
+
+    /// True when the selected phone can take photos and videos from the Mac (RouteFM on it, over Wi‑Fi).
+    public var canSendToPhotos: Bool {
+        #if os(macOS)
+        guard let id = selectedDeviceID, let client = linkClients[id] else { return false }
+        return client.features.contains(.saveToPhotos)
+        #else
+        return false
+        #endif
+    }
+
+    /// Whether a Mac file is something the phone's Photos library accepts.
+    public static func canSendToPhotos(_ file: URL) -> Bool {
+        guard let type = UTType(filenameExtension: file.pathExtension) else { return false }
+        return type.conforms(to: .image) || type.conforms(to: .movie)
+    }
+
+    /// Sends photos and videos to the selected phone's Photos library, one by one, the same way `copy`
+    /// fetches them (announced, resumed after a drop-off, cancellable). Returns the files sent.
+    @discardableResult
+    public func sendToPhotos(_ files: [URL]) async throws -> [URL] {
+        guard canSendToPhotos, let id = selectedDeviceID else { throw Failure.itemUnavailable }
+        return try await run(
+            files,
+            device: id,
+            wireless: id,
+            destinationName: nil,
+            name: { $0.lastPathComponent },
+            progress: { _, _ in }
+        ) { file, report in
+            guard let client = self.linkClients[id] else { throw Failure.itemUnavailable }
+            do {
+                try await client.upload(file, progress: report)
+            } catch is CancellationError {
+                await self.reopenAfterCancel(id, client)
+                throw CancellationError()
+            } catch {
+                self.connectionFailed(id, error)
+                throw error
+            }
+            return file
+        }
+    }
+
+    /// Stops the copy in progress after cleaning up the file being copied.
+    public func cancelTransfer() {
+        guard transfer != nil else { return }
+        transfer?.isCancelling = true
+        transferTask?.cancel()
+        cableProgress?.cancel()
+    }
+
+    /// Runs one transfer at a time: publishes `transfer`, and lets `cancelTransfer()` stop it.
+    private func run<Item: Sendable>(
+        _ items: [Item],
+        device: Device.ID?,
+        wireless: Device.ID?,
+        destinationName: String?,
+        name: @escaping @MainActor (Item) -> String?,
+        progress: @escaping @MainActor (_ done: Int, _ total: Int) -> Void,
+        step: @escaping @MainActor (Item, _ report: @escaping @MainActor @Sendable (Int64, Int64) -> Void) async throws -> URL
+    ) async throws -> [URL] {
+        guard transfer == nil, !items.isEmpty else { return [] }
+        transfer = Transfer(
+            deviceName: devices.first { $0.id == device }?.name ?? "iPhone",
+            destinationName: destinationName,
+            total: items.count
+        )
+        let task = Task {
+            try await perform(items, wireless: wireless, toPhone: destinationName == nil, name: name, progress: progress, step: step)
+        }
+        transferTask = task
+        defer {
+            transfer = nil
+            transferTask = nil
+        }
+        return try await withTaskCancellationHandler {
+            try await task.value
+        } onCancel: {
+            task.cancel()
+        }
+    }
+
+    private func perform<Item: Sendable>(
+        _ items: [Item],
+        wireless: Device.ID?,
+        toPhone: Bool,
+        name: @MainActor (Item) -> String?,
+        progress: @MainActor (_ done: Int, _ total: Int) -> Void,
+        step: @MainActor (Item, _ report: @escaping @MainActor @Sendable (Int64, Int64) -> Void) async throws -> URL
+    ) async throws -> [URL] {
+        var done: [URL] = []
+        if let wireless {
+            try? await linkClients[wireless]?.beginTransfer(itemCount: items.count, toPhone: toPhone)
+        }
+        for (index, item) in items.enumerated() {
             var retries = 0
+            transfer?.currentName = name(item)
+            transfer?.currentBytes = nil
             while true {
+                if Task.isCancelled { return await finish(done, wireless) }
                 do {
-                    copied.append(try await download(id, to: directory))
+                    done.append(try await step(item) { [weak self] received, size in
+                        self?.transfer?.currentBytes = (received, size)
+                    })
                     break
                 } catch {
+                    if Task.isCancelled || error is CancellationError { return await finish(done, wireless) }
                     #if os(macOS)
-                    guard let device = wirelessDevice, retries < 3, await waitForReconnection(device, timeout: .seconds(300)) else { throw error }
+                    guard let device = wireless, retries < 3 else { throw error }
+                    transfer?.isWaitingForDevice = true
+                    let back = await waitForReconnection(device, timeout: .seconds(300))
+                    transfer?.isWaitingForDevice = false
+                    guard back else {
+                        if Task.isCancelled { return await finish(done, wireless) }
+                        throw error
+                    }
                     retries += 1
-                    try? await linkClients[device]?.beginTransfer(itemCount: ids.count - index)
+                    transfer?.currentBytes = nil
+                    try? await linkClients[device]?.beginTransfer(itemCount: items.count - index, toPhone: toPhone)
                     #else
                     throw error
                     #endif
                 }
             }
-            progress(index + 1, ids.count)
+            transfer?.completed = index + 1
+            transfer?.currentBytes = nil
+            progress(index + 1, items.count)
         }
-        if let wirelessDevice {
-            try? await linkClients[wirelessDevice]?.endTransfer()
+        return await finish(done, wireless)
+    }
+
+    private func finish(_ done: [URL], _ wireless: Device.ID?) async -> [URL] {
+        if let wireless {
+            try? await linkClients[wireless]?.endTransfer()
         }
-        return copied
+        return done
+    }
+
+    /// A Wi‑Fi copy was cancelled mid-file, so its connection was closed; open a fresh one.
+    private func reopenAfterCancel(_ id: Device.ID, _ client: LinkClient) async {
+        if linkClients[id] === client { linkClients[id] = nil }
+        await client.close()
+        #if os(macOS)
+        Task { await connectWireless(id) }
+        #endif
+    }
+
+    /// Reads the device's list again (a Wi‑Fi phone's from the phone; a cable device's from its catalog).
+    public func refresh() {
+        guard let id = selectedDeviceID else { return }
+        #if os(macOS)
+        if let client = linkClients[id] {
+            loadWireless(from: client, deviceID: id, quietly: state == .ready)
+            return
+        }
+        #endif
+        if let camera = cameras[id], camera.hasOpenSession { catalogDidChange(camera) }
+    }
+
+    /// Asks a Wi‑Fi phone whether photos were added or removed, and reloads its list if so.
+    /// Cable devices report changes themselves. Call it every few seconds while the list is on screen.
+    public func refreshIfChanged() async {
+        #if os(macOS)
+        guard let id = selectedDeviceID, state == .ready, transfer == nil, !isReloadingQuietly,
+              let client = linkClients[id], let known = linkRevisions[id] else { return }
+        do {
+            guard let revision = try await client.libraryRevision(), revision != known,
+                  selectedDeviceID == id, state == .ready, !isReloadingQuietly else { return }
+            loadWireless(from: client, deviceID: id, quietly: true)
+        } catch {
+            connectionFailed(id, error)
+        }
+        #endif
     }
 
     /// A local copy for previewing, cached in the app's Caches directory.
@@ -349,7 +577,8 @@ extension PhoneBrowser {
             if selectedDeviceID == nil {
                 select(id)
             } else if selectedDeviceID == id, state == .reconnecting {
-                if items.isEmpty { loadWireless(from: client, deviceID: id) } else { state = .ready }
+                // Photos may have been taken while it was away.
+                loadWireless(from: client, deviceID: id, quietly: !items.isEmpty)
             }
             return true
         } catch {
@@ -388,10 +617,20 @@ extension PhoneBrowser {
         return linkClients[id] != nil
     }
 
-    private func loadWireless(from client: LinkClient, deviceID: Device.ID) {
-        state = .loading(percent: 0)
+    /// Reads the phone's list. `quietly` keeps the current list on screen until the new one arrives.
+    private func loadWireless(from client: LinkClient, deviceID: Device.ID, quietly: Bool = false) {
+        if quietly {
+            guard !isReloadingQuietly else { return }
+            isReloadingQuietly = true
+            state = .ready
+        } else {
+            state = .loading(percent: 0)
+        }
         Task {
+            defer { if quietly { isReloadingQuietly = false } }
             do {
+                // Read before the list, so a change made while listing is caught by the next check.
+                let revision = try await client.libraryRevision()
                 let linkItems = try await client.mediaItems()
                 guard selectedDeviceID == deviceID else { return }
                 var map: [DeviceMediaItem.ID: (device: Device.ID, id: String)] = [:]
@@ -410,11 +649,12 @@ extension PhoneBrowser {
                     )
                 }.newestFirst()
                 self.linkItems = map
+                linkRevisions[deviceID] = revision
                 state = .ready
             } catch {
                 guard selectedDeviceID == deviceID else { return }
                 connectionFailed(deviceID, error)
-                if state != .reconnecting { state = .failed(error.localizedDescription) }
+                if state != .reconnecting, !quietly { state = .failed(error.localizedDescription) }
             }
         }
     }

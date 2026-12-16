@@ -17,7 +17,7 @@ struct DimScreenView: View {
                     .accessibilityHidden(true)
                 Text("Sharing with your Mac")
                 if let transfer {
-                    Text("Sending \(transfer.sent) of \(transfer.total)")
+                    transfer.statusText
                         .monospacedDigit()
                 }
                 Text("Tap to wake")
@@ -43,5 +43,12 @@ struct DimScreenView: View {
 
     private var screen: UIScreen? {
         (UIApplication.shared.connectedScenes.first { $0.activationState == .foregroundActive } as? UIWindowScene)?.screen
+    }
+}
+
+extension LinkServer.Transfer {
+    /// "Sending 3 of 10" or "Receiving 3 of 10".
+    var statusText: Text {
+        isReceiving ? Text("Receiving \(sent) of \(total)") : Text("Sending \(sent) of \(total)")
     }
 }

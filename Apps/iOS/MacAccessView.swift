@@ -46,7 +46,7 @@ struct MacAccessView: View {
                     }
                     if let transfer {
                         ProgressView(value: Double(transfer.sent), total: Double(max(transfer.total, 1))) {
-                            Text("Sending \(transfer.sent) of \(transfer.total)")
+                            transfer.statusText
                         }
                     }
                     Button("Dim Screen", systemImage: "moon") { isDimmed = true }

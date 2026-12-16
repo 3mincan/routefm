@@ -8,6 +8,18 @@ public protocol LinkLibrary: Sendable {
     func thumbnail(for id: String, maxPixelSize: Int) async throws -> Data
     /// Writes the original file to a temporary location; the server deletes it after sending.
     func exportFile(for id: String) async throws -> URL
+    /// A number that changes when items are added or removed; the Mac polls it to stay current.
+    func revision() async -> Int
+    /// Adds a file from the Mac (a photo or video) to the library. The server deletes `file` afterwards.
+    func importFile(at file: URL) async throws
+}
+
+extension LinkLibrary {
+    public func revision() async -> Int { 0 }
+
+    public func importFile(at file: URL) async throws {
+        throw CocoaError(.featureUnsupported)
+    }
 }
 
 /// Advertises the phone over Bonjour and serves one Mac at a time (runs in the iOS app).
@@ -23,12 +35,16 @@ public final class LinkServer {
 
     /// A copy the Mac announced (files sent so far / total); drives the iOS background task.
     public struct Transfer: Equatable, Sendable {
+        /// Files done so far, in either direction.
         public var sent: Int
         public let total: Int
+        /// The Mac is sending files to the phone.
+        public let isReceiving: Bool
 
-        public init(sent: Int, total: Int) {
+        public init(sent: Int, total: Int, isReceiving: Bool = false) {
             self.sent = sent
             self.total = total
+            self.isReceiving = isReceiving
         }
     }
 
@@ -105,7 +121,7 @@ public final class LinkServer {
 
     enum Event {
         case hello(String)
-        case transferBegan(Int)
+        case transferBegan(Int, toPhone: Bool)
         case fileSent
         case transferEnded
     }
@@ -113,8 +129,11 @@ public final class LinkServer {
     private func handle(_ event: Event) {
         switch event {
         case .hello(let clientName): state = .connected(clientName: clientName)
-        case .transferBegan(let total): transfer = Transfer(sent: 0, total: total)
-        case .fileSent: if let current = transfer { transfer = Transfer(sent: min(current.sent + 1, current.total), total: current.total) }
+        case .transferBegan(let total, let toPhone): transfer = Transfer(sent: 0, total: total, isReceiving: toPhone)
+        case .fileSent:
+            if let current = transfer {
+                transfer = Transfer(sent: min(current.sent + 1, current.total), total: current.total, isReceiving: current.isReceiving)
+            }
         case .transferEnded: transfer = nil
         }
     }
@@ -156,7 +175,11 @@ public final class LinkServer {
                 throw LinkError.incompatibleVersion(version)
             }
             await onEvent(.hello(clientName))
-            try await channel.send(LinkResponse.hello(deviceName: deviceName, version: linkProtocolVersion))
+            try await channel.send(LinkResponse.hello(
+                deviceName: deviceName,
+                version: linkProtocolVersion,
+                features: [LinkFeature.libraryRevision.rawValue, LinkFeature.saveToPhotos.rawValue]
+            ))
         case .listMedia:
             try await channel.send(LinkResponse.media(try await library.mediaItems()))
         case .thumbnail(let id, let maxPixelSize):
@@ -176,12 +199,58 @@ public final class LinkServer {
             }
             try await channel.send(LinkResponse.fileEnd)
             await onEvent(.fileSent)
-        case .beginTransfer(let itemCount):
-            await onEvent(.transferBegan(itemCount))
+        case .beginTransfer(let itemCount, let toPhone):
+            await onEvent(.transferBegan(itemCount, toPhone: toPhone ?? false))
             try await channel.send(LinkResponse.ok)
         case .endTransfer:
             await onEvent(.transferEnded)
             try await channel.send(LinkResponse.ok)
+        case .libraryRevision:
+            try await channel.send(LinkResponse.libraryRevision(await library.revision()))
+        case .uploadStart(let name, _):
+            let file = try await receiveUpload(named: name, over: channel)
+            defer { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
+            try await library.importFile(at: file)
+            try await channel.send(LinkResponse.ok)
+            await onEvent(.fileSent)
+        case .uploadChunk, .uploadEnd:
+            throw LinkError.unexpectedResponse
+        }
+    }
+
+    /// Reads an upload's chunks into a temporary folder until `uploadEnd`. Every chunk is read even if
+    /// writing fails, so the connection stays in step; the write error is thrown at the end.
+    private nonisolated static func receiveUpload(named name: String, over channel: LinkChannel) async throws -> URL {
+        let directory = URL.temporaryDirectory.appending(path: "Upload-\(UUID().uuidString)", directoryHint: .isDirectory)
+        let safeName = (name as NSString).lastPathComponent
+        let file = directory.appending(path: safeName.isEmpty || safeName.hasPrefix(".") ? "Untitled" : safeName)
+        var handle: FileHandle?
+        var writeError: Error?
+        do {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            FileManager.default.createFile(atPath: file.path(percentEncoded: false), contents: nil)
+            handle = try FileHandle(forWritingTo: file)
+        } catch {
+            writeError = error
+        }
+        defer { try? handle?.close() }
+        do {
+            while true {
+                let (request, body) = try await channel.receive(LinkRequest.self)
+                switch request {
+                case .uploadChunk:
+                    guard writeError == nil else { continue }
+                    do { try handle?.write(contentsOf: body) } catch { writeError = error }
+                case .uploadEnd:
+                    if let writeError { throw writeError }
+                    return file
+                default:
+                    throw LinkError.unexpectedResponse
+                }
+            }
+        } catch {
+            try? FileManager.default.removeItem(at: directory)
+            throw error
         }
     }
 }

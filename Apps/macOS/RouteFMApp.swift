@@ -50,6 +50,18 @@ struct RouteFMApp: App {
             }
         }
 
+        Window("Phone Transfer", id: PhoneTransferWindow.id) {
+            PhoneTransferWindow()
+                .environment(model)
+                .themedWindow()
+        }
+        .windowResizability(.contentSize)
+        .windowStyle(.hiddenTitleBar)
+        .windowLevel(.floating)
+        .restorationBehavior(.disabled)
+        .defaultLaunchBehavior(.suppressed)
+        .commandsRemoved()
+
         Settings {
             SettingsView()
                 .themedWindow()

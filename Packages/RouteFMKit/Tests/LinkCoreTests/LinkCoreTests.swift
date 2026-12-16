@@ -55,6 +55,17 @@ import Testing
             Data("thumb-\(id)-\(maxPixelSize)".utf8)
         }
 
+        func revision() async -> Int { 42 }
+
+        /// Where imported files are copied, so the test can read them back.
+        static let imported = FileManager.default.temporaryDirectory.appending(path: "LinkImported-\(UUID().uuidString)")
+
+        func importFile(at file: URL) async throws {
+            guard file.pathExtension == "MOV" else { throw CocoaError(.fileWriteUnsupportedScheme) }
+            try FileManager.default.createDirectory(at: Self.imported, withIntermediateDirectories: true)
+            try FileManager.default.copyItem(at: file, to: Self.imported.appending(path: file.lastPathComponent))
+        }
+
         func exportFile(for id: String) async throws -> URL {
             guard id == "2" else { throw CocoaError(.fileNoSuchFile) }
             let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString)/IMG_0002.MOV")
@@ -97,8 +108,16 @@ import Testing
         let directory = FileManager.default.temporaryDirectory.appending(path: "LinkDownload-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let file = try await client.download("2", to: directory)
+        #expect(client.features == [.libraryRevision, .saveToPhotos])
+        #expect(try await client.libraryRevision() == 42)
+
+        let reports = Reports()
+        let file = try await client.download("2", to: directory) { received, size in reports.values.append((received, size)) }
         #expect(file.lastPathComponent == "IMG_0002.MOV")
+        let size = Int64(FakeLibrary.video.count)
+        #expect(reports.values.first?.0 == 0)
+        #expect(reports.values.last?.0 == size)
+        #expect(reports.values.allSatisfy { $0.1 == size })
         #expect(try Data(contentsOf: file) == FakeLibrary.video)
         let again = try await client.download("2", to: directory)
         #expect(again.lastPathComponent == "IMG_0002 2.MOV")
@@ -118,6 +137,65 @@ import Testing
         #expect(try await client.mediaItems().count == 2)
         #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path).sorted() == ["IMG_0002 2.MOV", "IMG_0002.MOV"])
         await client.close()
+    }
+
+    @MainActor final class Reports {
+        var values: [(Int64, Int64)] = []
+    }
+
+    @Test func cancellingADownloadClosesTheConnectionAndLeavesNoFile() async throws {
+        let (server, endpoint) = try await startServer()
+        defer { server.stop() }
+        let client = try await LinkClient.connect(to: endpoint, secret: secret, clientName: "Test Mac")
+        let directory = FileManager.default.temporaryDirectory.appending(path: "LinkCancel-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let task = Task { @MainActor in
+            try await client.download("2", to: directory) { received, _ in
+                if received > 0 { withUnsafeCurrentTask { $0?.cancel() } }
+            }
+        }
+        await #expect(throws: CancellationError.self) { try await task.value }
+        #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path).isEmpty)
+        await #expect(throws: (any Error).self) { try await client.mediaItems() }
+    }
+
+    @Test func sendsFilesToThePhone() async throws {
+        let (server, endpoint) = try await startServer()
+        defer { server.stop() }
+        let client = try await LinkClient.connect(to: endpoint, secret: secret, clientName: "Test Mac")
+        #expect(client.features.contains(.saveToPhotos))
+        let directory = FileManager.default.temporaryDirectory.appending(path: "LinkUpload-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer {
+            try? FileManager.default.removeItem(at: directory)
+            try? FileManager.default.removeItem(at: FakeLibrary.imported)
+        }
+        let video = directory.appending(path: "Clip.MOV")
+        try FakeLibrary.video.write(to: video)
+        let text = directory.appending(path: "Notes.txt")
+        try Data("hello".utf8).write(to: text)
+
+        try await client.beginTransfer(itemCount: 2, toPhone: true)
+        #expect(server.transfer == LinkServer.Transfer(sent: 0, total: 2, isReceiving: true))
+        let reports = Reports()
+        try await client.upload(video) { sent, size in reports.values.append((sent, size)) }
+        #expect(try Data(contentsOf: FakeLibrary.imported.appending(path: "Clip.MOV")) == FakeLibrary.video)
+        #expect(reports.values.last?.0 == Int64(FakeLibrary.video.count))
+        #expect(server.transfer?.sent == 1)
+
+        // The phone refusing a file fails only that file.
+        await #expect(throws: LinkError.self) { try await client.upload(text) }
+        #expect(try await client.mediaItems().count == 2)
+        try await client.endTransfer()
+        await client.close()
+    }
+
+    @Test func readsAHelloWithoutFeaturesFromAnOlderPhone() throws {
+        let old = #"{"hello":{"deviceName":"Old iPhone","version":2}}"#
+        let response = try JSONDecoder.link.decode(LinkResponse.self, from: Data(old.utf8))
+        #expect(response == .hello(deviceName: "Old iPhone", version: 2, features: nil))
     }
 
     @Test func refusesAMacWithADifferentSecret() async throws {

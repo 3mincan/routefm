@@ -5,6 +5,8 @@ import SwiftUI
 struct DualPaneView: View {
     @Environment(AppModel.self) private var model
     @SceneStorage("paneSplit") private var paneSplit = 0.5
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismissWindow) private var dismissWindow
 
     var body: some View {
         @Bindable var model = model
@@ -28,6 +30,13 @@ struct DualPaneView: View {
             UserDefaults.standard.set(directory?.path(percentEncoded: false), forKey: SettingsKey.lastRightDirectory)
         }
         .fileDialogConfirmationLabel(model.folderPickerOpensFolder ? "Open" : "Allow Access")
+        .onChange(of: model.phone.transfer != nil) { _, isCopying in
+            if isCopying {
+                openWindow(id: PhoneTransferWindow.id)
+            } else {
+                dismissWindow(id: PhoneTransferWindow.id)
+            }
+        }
     }
 }
 
@@ -57,7 +66,11 @@ struct PaneView: View {
                     AICommandBar(pane: pane, usesSelection: false)
                 }
             case .phone:
-                PhonePaneView(pane: pane, destination: otherPane.files)
+                PhonePaneView(
+                    pane: pane,
+                    destination: otherPane.files,
+                    filesToSend: otherPane.kind == .files ? otherPane.files.selectedURLs : []
+                )
             case .remote:
                 RemotePaneView(pane: pane, otherPane: otherPane)
             }

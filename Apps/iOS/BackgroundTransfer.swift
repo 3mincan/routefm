@@ -27,7 +27,7 @@ final class BackgroundTransfer {
             finish(success: true)
             return
         }
-        if started, task == nil { submit(total: transfer.total) }
+        if started, task == nil { submit(transfer) }
         report(transfer)
     }
 
@@ -46,12 +46,12 @@ final class BackgroundTransfer {
         graceTask = .invalid
     }
 
-    private func submit(total: Int) {
+    private func submit(_ transfer: LinkServer.Transfer) {
         registerIfNeeded()
         let request = BGContinuedProcessingTaskRequest(
             identifier: "\(Self.identifierPrefix).\(UUID().uuidString)",
-            title: String(localized: "Sending to Mac"),
-            subtitle: String(localized: "\(total) items")
+            title: Self.title(transfer),
+            subtitle: String(localized: "\(transfer.total) items")
         )
         request.strategy = .fail
         // Fails when the app is not in the foreground; the grace period still covers short copies.
@@ -88,7 +88,11 @@ final class BackgroundTransfer {
         guard let task else { return }
         task.progress.totalUnitCount = Int64(transfer.total)
         task.progress.completedUnitCount = Int64(transfer.sent)
-        task.updateTitle(String(localized: "Sending to Mac"), subtitle: String(localized: "\(transfer.sent) of \(transfer.total)"))
+        task.updateTitle(Self.title(transfer), subtitle: String(localized: "\(transfer.sent) of \(transfer.total)"))
+    }
+
+    private static func title(_ transfer: LinkServer.Transfer) -> String {
+        transfer.isReceiving ? String(localized: "Receiving from Mac") : String(localized: "Sending to Mac")
     }
 
     private func finish(success: Bool) {

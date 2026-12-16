@@ -8,10 +8,12 @@ struct PhonePaneView: View {
     @Bindable var pane: PaneModel
     /// The other pane's folder; selected items are copied here.
     let destination: PanelModel
+    /// The files selected in the other pane, for "Add to Photos".
+    let filesToSend: [URL]
     @State private var selection: Set<DeviceMediaItem.ID> = []
-    @State private var copyProgress: (done: Int, total: Int)?
     @State private var copyError: String?
     @State private var openError: String?
+    @State private var sendError: String?
 
     private var phone: PhoneBrowser { model.phone }
 
@@ -26,9 +28,20 @@ struct PhonePaneView: View {
             }
         }
         .onAppear { phone.start() }
+        .task {
+            // Photos taken or deleted on a Wi‑Fi phone show up within a few seconds.
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(3))
+                await phone.refreshIfChanged()
+            }
+        }
         .alert("Copy Failed", isPresented: Binding(get: { copyError != nil }, set: { if !$0 { copyError = nil } })) {
         } message: {
             Text(copyError ?? "")
+        }
+        .alert("Cannot Add to Photos", isPresented: Binding(get: { sendError != nil }, set: { if !$0 { sendError = nil } })) {
+        } message: {
+            Text(sendError ?? "")
         }
         .alert("Cannot Open File", isPresented: Binding(get: { openError != nil }, set: { if !$0 { openError = nil } })) {
         } message: {
@@ -65,19 +78,29 @@ struct PhonePaneView: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            if let copyProgress {
-                ProgressView(value: Double(copyProgress.done), total: Double(copyProgress.total))
-                    .frame(width: 80)
-                Text("\(copyProgress.done)/\(copyProgress.total)")
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
+            if phone.state == .ready || phone.state == .reconnecting {
+                Button("Refresh", systemImage: "arrow.clockwise") { phone.refresh() }
+                    .labelStyle(.iconOnly)
+                    .help("Read the list from the phone again (⌘R)")
+                    .keyboardShortcut("r", modifiers: .command)
+                    .disabled(phone.state != .ready)
+            }
+            if phone.state == .ready || phone.state == .reconnecting {
+                let media = filesToSend.filter(PhoneBrowser.canSendToPhotos)
+                Button("Add to Photos", systemImage: "photo.badge.plus") { send(media) }
+                    .labelStyle(.titleAndIcon)
+                    .font(.callout.weight(.semibold))
+                    .disabled(!phone.canSendToPhotos || media.isEmpty || phone.transfer != nil)
+                    .help(phone.canSendToPhotos
+                        ? String(localized: "Copy the photos and videos selected in the other pane to this phone’s Photos library, or drop them on the list")
+                        : String(localized: "Needs the latest RouteFM on the iPhone, connected over Wi‑Fi"))
             }
             Button("Copy to \(destination.directory?.lastPathComponent ?? "Other Pane")", systemImage: "square.and.arrow.down.on.square") {
                 copy(selection)
             }
             .labelStyle(.titleAndIcon)
             .font(.callout.weight(.semibold))
-            .disabled(selection.isEmpty || destination.directory == nil || copyProgress != nil)
+            .disabled(selection.isEmpty || destination.directory == nil || phone.transfer != nil)
             .keyboardShortcut(.return, modifiers: [.command, .shift])
             Toggle("Preview", systemImage: "sidebar.right", isOn: $pane.isPreviewVisible)
                 .toggleStyle(.button)
@@ -137,6 +160,9 @@ struct PhonePaneView: View {
                     onOpen: open,
                     onQuickLook: quickLook
                 )
+                    .dropDestination(for: URL.self) { urls, _ in
+                        return drop(urls)
+                    }
                     .overlay(alignment: .bottom) {
                         if phone.state == .reconnecting {
                             Label("Waiting for the iPhone… Open RouteFM on it to continue.", systemImage: "antenna.radiowaves.left.and.right")
@@ -162,23 +188,48 @@ struct PhonePaneView: View {
     }
 
     private func copy(_ selected: Set<DeviceMediaItem.ID>) {
-        guard let directory = destination.directory, copyProgress == nil else { return }
+        guard let directory = destination.directory, phone.transfer == nil else { return }
         let ids = phone.items.map(\.id).filter(selected.contains)
         guard !ids.isEmpty else { return }
-        copyProgress = (0, ids.count)
         Task {
-            defer {
-                copyProgress = nil
-                destination.reload()
-            }
+            defer { destination.reload() }
             do {
-                try await phone.copy(ids, to: directory) { done, total in
-                    copyProgress = (done, total)
-                }
+                try await phone.copy(ids, to: directory)
             } catch {
                 copyError = error.localizedDescription
             }
         }
+    }
+
+    private func send(_ files: [URL]) {
+        guard !files.isEmpty, phone.transfer == nil else { return }
+        Task {
+            do {
+                try await phone.sendToPhotos(files)
+            } catch {
+                sendError = error.localizedDescription
+            }
+        }
+    }
+
+    /// Files dropped from the Mac go to the phone's Photos library; the phone's own rows (dragged
+    /// back onto the list) are ignored.
+    private func drop(_ urls: [URL]) -> Bool {
+        let previews = URL.cachesDirectory.appending(path: "DevicePreview").path(percentEncoded: false)
+        let files = urls.filter { $0.isFileURL && !$0.path(percentEncoded: false).hasPrefix(previews) }
+        guard !files.isEmpty else { return false }
+        guard phone.canSendToPhotos else {
+            sendError = String(localized: "Needs the latest RouteFM on the iPhone, connected over Wi‑Fi")
+            return false
+        }
+        let media = files.filter(PhoneBrowser.canSendToPhotos)
+        guard !media.isEmpty else {
+            sendError = String(localized: "Only photos and videos can be added to Photos.")
+            return false
+        }
+        guard phone.transfer == nil else { return false }
+        send(media)
+        return true
     }
 
     /// Opens the items in their default apps (from the preview cache, so a second open is instant).

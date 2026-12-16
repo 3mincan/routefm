@@ -54,37 +54,37 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "RouteFM zeigt deine Fotos und Videos auf deinem Mac, wenn du den drahtlosen Zugriff einschaltest."
+            "value": "RouteFM zeigt deine Fotos und Videos auf deinem Mac, wenn du den drahtlosen Zugriff einschaltest, und sichert die, die du von deinem Mac sendest."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "RouteFM muestra tus fotos y vídeos en tu Mac cuando activas el acceso inalámbrico."
+            "value": "RouteFM muestra tus fotos y vídeos en tu Mac cuando activas el acceso inalámbrico, y guarda los que envías desde tu Mac."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "RouteFM affiche vos photos et vidéos sur votre Mac lorsque vous activez l’accès sans fil."
+            "value": "RouteFM affiche vos photos et vidéos sur votre Mac lorsque vous activez l’accès sans fil, et enregistre celles que vous envoyez depuis votre Mac."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ワイヤレスアクセスをオンにすると、RouteFMはMacにあなたの写真とビデオを表示します。"
+            "value": "ワイヤレスアクセスをオンにすると、RouteFMはMacにあなたの写真とビデオを表示し、Macから送った写真とビデオを保存します。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kablosuz erişimi açtığınızda RouteFM fotoğraflarınızı ve videolarınızı Mac'inizde gösterir."
+            "value": "Kablosuz erişimi açtığınızda RouteFM fotoğraflarınızı ve videolarınızı Mac'inizde gösterir, Mac'inizden gönderdiklerinizi de kaydeder."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "开启无线访问后，RouteFM 会在你的 Mac 上显示你的照片和视频。"
+            "value": "开启无线访问后，RouteFM 会在你的 Mac 上显示你的照片和视频，并存储你从 Mac 发送的照片和视频。"
           }
         }
       }

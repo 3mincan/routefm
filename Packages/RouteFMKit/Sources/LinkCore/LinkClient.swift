@@ -4,12 +4,15 @@ import Network
 /// The Mac's connection to a phone running RouteFM. Calls are serialized: one request in flight at a time.
 public actor LinkClient {
     public nonisolated let deviceName: String
+    /// Optional requests the phone understands.
+    public nonisolated let features: Set<LinkFeature>
     private let channel: LinkChannel
     private var isBusy = false
     private var waiters: [CheckedContinuation<Void, Never>] = []
 
-    private init(deviceName: String, channel: LinkChannel) {
+    private init(deviceName: String, features: Set<LinkFeature>, channel: LinkChannel) {
         self.deviceName = deviceName
+        self.features = features
         self.channel = channel
     }
 
@@ -20,9 +23,9 @@ public actor LinkClient {
             try await channel.start()
             try await channel.send(LinkRequest.hello(clientName: clientName, version: linkProtocolVersion))
             switch try await channel.receive(LinkResponse.self).0 {
-            case .hello(let deviceName, let version):
+            case .hello(let deviceName, let version, let features):
                 guard version == linkProtocolVersion else { throw LinkError.incompatibleVersion(version) }
-                return LinkClient(deviceName: deviceName, channel: channel)
+                return LinkClient(deviceName: deviceName, features: Set((features ?? []).compactMap(LinkFeature.init)), channel: channel)
             case .failure(let message):
                 throw LinkError.remote(message)
             default:
@@ -52,11 +55,30 @@ public actor LinkClient {
         }
     }
 
+    /// Changes whenever photos are added or removed on the phone; `nil` if the phone cannot tell.
+    public func libraryRevision() async throws -> Int? {
+        guard features.contains(.libraryRevision) else { return nil }
+        return try await exclusively {
+            try await channel.send(LinkRequest.libraryRevision)
+            guard case .libraryRevision(let revision) = try await reply() else { throw LinkError.unexpectedResponse }
+            return revision
+        }
+    }
+
     /// Copies the original file into `directory`; picks "Name 2.ext" etc. unless `overwrite` is set.
-    public func download(_ id: String, to directory: URL, overwrite: Bool = false) async throws -> URL {
+    /// `progress` gets the bytes received so far and the file's size after every chunk.
+    /// Cancelling mid-file closes the connection (the rest of the file is still on the wire); reconnect after.
+    public func download(
+        _ id: String,
+        to directory: URL,
+        overwrite: Bool = false,
+        progress: (@MainActor @Sendable (_ received: Int64, _ size: Int64) -> Void)? = nil
+    ) async throws -> URL {
         try await exclusively {
             try await channel.send(LinkRequest.download(id: id))
-            guard case .fileStart(let name, _) = try await reply() else { throw LinkError.unexpectedResponse }
+            guard case .fileStart(let name, let size) = try await reply() else { throw LinkError.unexpectedResponse }
+            var received: Int64 = 0
+            await progress?(0, size)
             let destination = overwrite ? directory.appending(path: name) : Self.availableURL(for: name, in: directory)
             let partial = directory.appending(path: ".\(destination.lastPathComponent).routefm-partial")
             FileManager.default.createFile(atPath: partial.path(percentEncoded: false), contents: nil)
@@ -66,7 +88,14 @@ public actor LinkClient {
                 while true {
                     let (response, body) = try await channel.receive(LinkResponse.self)
                     switch response {
-                    case .fileChunk: try handle.write(contentsOf: body)
+                    case .fileChunk:
+                        try handle.write(contentsOf: body)
+                        received += Int64(body.count)
+                        await progress?(received, size)
+                        if Task.isCancelled {
+                            await channel.cancel()
+                            throw CancellationError()
+                        }
                     case .fileEnd:
                         try handle.close()
                         if overwrite { try? FileManager.default.removeItem(at: destination) }
@@ -83,10 +112,43 @@ public actor LinkClient {
         }
     }
 
-    /// Tells the phone a multi-file copy is starting, so it can keep running with the screen locked.
-    public func beginTransfer(itemCount: Int) async throws {
+    /// Sends a photo or video to the phone, which adds it to its library. Needs `LinkFeature.saveToPhotos`.
+    /// `progress` gets the bytes sent so far and the file's size after every chunk.
+    /// Cancelling mid-file closes the connection (the phone is still waiting for the rest); reconnect after.
+    public func upload(
+        _ file: URL,
+        progress: (@MainActor @Sendable (_ sent: Int64, _ size: Int64) -> Void)? = nil
+    ) async throws {
+        guard features.contains(.saveToPhotos) else { throw CocoaError(.featureUnsupported) }
+        let handle = try FileHandle(forReadingFrom: file)
+        defer { try? handle.close() }
+        let size = Int64(try handle.seekToEnd())
+        try handle.seek(toOffset: 0)
         try await exclusively {
-            try await channel.send(LinkRequest.beginTransfer(itemCount: itemCount))
+            try await channel.send(LinkRequest.uploadStart(name: file.lastPathComponent, size: size))
+            var sent: Int64 = 0
+            await progress?(0, size)
+            do {
+                while let chunk = try handle.read(upToCount: 1 << 20), !chunk.isEmpty {
+                    try await channel.send(LinkRequest.uploadChunk, body: chunk)
+                    sent += Int64(chunk.count)
+                    await progress?(sent, size)
+                    try Task.checkCancellation()
+                }
+            } catch {
+                // The phone is mid-file; the connection can't be used for anything else.
+                await channel.cancel()
+                throw error
+            }
+            try await channel.send(LinkRequest.uploadEnd)
+            guard case .ok = try await reply() else { throw LinkError.unexpectedResponse }
+        }
+    }
+
+    /// Tells the phone a multi-file copy is starting, so it can keep running with the screen locked.
+    public func beginTransfer(itemCount: Int, toPhone: Bool = false) async throws {
+        try await exclusively {
+            try await channel.send(LinkRequest.beginTransfer(itemCount: itemCount, toPhone: toPhone ? true : nil))
             guard case .ok = try await reply() else { throw LinkError.unexpectedResponse }
         }
     }

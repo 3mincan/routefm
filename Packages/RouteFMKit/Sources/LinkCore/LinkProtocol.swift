@@ -3,6 +3,15 @@ import Foundation
 /// Version of the wire protocol; peers with a different major version refuse each other.
 public let linkProtocolVersion = 2
 
+/// Optional requests a phone understands, listed in its `hello`. A request an older phone does not
+/// know would close the connection, so the Mac sends one only when the phone lists it.
+public enum LinkFeature: String, Codable, Sendable {
+    /// `libraryRevision`: a number that changes when photos are added to or removed from the library.
+    case libraryRevision
+    /// `uploadStart` … `uploadEnd`: the phone saves a photo or video from the Mac to its library.
+    case saveToPhotos
+}
+
 /// Bonjour service type the iOS app advertises (also listed under `NSBonjourServices`).
 public let linkServiceType = "_routefm._tcp"
 
@@ -45,14 +54,23 @@ public enum LinkRequest: Codable, Sendable, Equatable {
     case listMedia
     case thumbnail(id: String, maxPixelSize: Int)
     case download(id: String)
-    /// The Mac is about to copy `itemCount` files; the phone keeps running in the background until `endTransfer`.
-    case beginTransfer(itemCount: Int)
+    /// The Mac is about to copy `itemCount` files (to the phone when `toPhone`); the phone keeps running
+    /// in the background until `endTransfer`.
+    case beginTransfer(itemCount: Int, toPhone: Bool? = nil)
     case endTransfer
+    /// Needs `LinkFeature.libraryRevision`.
+    case libraryRevision
+    /// Needs `LinkFeature.saveToPhotos`: `uploadStart`, any number of `uploadChunk` (bytes in the frame
+    /// body), then `uploadEnd`; the phone answers `ok` once the file is in its library.
+    case uploadStart(name: String, size: Int64)
+    case uploadChunk
+    case uploadEnd
 }
 
-/// Phone → Mac. File downloads are `fileStart`, any number of `fileChunk` (bytes in the frame body), then `fileEnd`.
+/// Phone → Mac. Every request gets one response, except `uploadStart` and `uploadChunk`. File downloads are `fileStart`, any number of `fileChunk` (bytes in the frame body), then `fileEnd`.
 public enum LinkResponse: Codable, Sendable, Equatable {
-    case hello(deviceName: String, version: Int)
+    /// `features` is missing from phones that predate it.
+    case hello(deviceName: String, version: Int, features: [String]? = nil)
     case media([LinkMediaItem])
     /// JPEG in the frame body.
     case thumbnail
@@ -60,6 +78,7 @@ public enum LinkResponse: Codable, Sendable, Equatable {
     case fileChunk
     case fileEnd
     case ok
+    case libraryRevision(Int)
     case failure(String)
 }
 

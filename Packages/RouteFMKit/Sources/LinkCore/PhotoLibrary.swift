@@ -1,5 +1,6 @@
 #if os(iOS)
 import Foundation
+import os
 import Photos
 import UIKit
 import UniformTypeIdentifiers
@@ -7,6 +8,10 @@ import UniformTypeIdentifiers
 /// Serves the phone's Photos library (originals, including iCloud-only ones) to the Mac.
 public struct PhotoLibrary: LinkLibrary {
     public init() {}
+
+    public func revision() async -> Int {
+        LibraryChanges.shared.revision
+    }
 
     /// Asks for Photos access; limited access is enough.
     public static func requestAccess() async -> Bool {
@@ -35,6 +40,24 @@ public struct PhotoLibrary: LinkLibrary {
             ))
         }
         return items
+    }
+
+    public func importFile(at file: URL) async throws {
+        let type = UTType(filenameExtension: file.pathExtension)
+        let resourceType: PHAssetResourceType
+        if type?.conforms(to: .movie) == true {
+            resourceType = .video
+        } else if type?.conforms(to: .image) == true {
+            resourceType = .photo
+        } else {
+            // Not a LinkError: those close the connection, and this one should only fail the file.
+            throw NotMedia()
+        }
+        let options = PHAssetResourceCreationOptions()
+        options.originalFilename = file.lastPathComponent
+        try await PHPhotoLibrary.shared().performChanges {
+            PHAssetCreationRequest.forAsset().addResource(with: resourceType, fileURL: file, options: options)
+        }
     }
 
     public func thumbnail(for id: String, maxPixelSize: Int) async throws -> Data {
@@ -77,6 +100,42 @@ public struct PhotoLibrary: LinkLibrary {
         let resources = PHAssetResource.assetResources(for: asset)
         let preferred: [PHAssetResourceType] = asset.mediaType == .video ? [.video, .fullSizeVideo] : [.photo, .fullSizePhoto]
         return preferred.lazy.compactMap { type in resources.first { $0.type == type } }.first ?? resources.first
+    }
+}
+private struct NotMedia: LocalizedError {
+    var errorDescription: String? { String(localized: "Only photos and videos can be added to Photos.") }
+}
+
+/// Counts additions and removals in the library (not edits or favourites, which leave the Mac's list as it is).
+private final class LibraryChanges: NSObject, PHPhotoLibraryChangeObserver, @unchecked Sendable {
+    static let shared = LibraryChanges()
+
+    private struct State {
+        var revision = 0
+        var assets: PHFetchResult<PHAsset>
+    }
+
+    /// Guards `State`, which `photoLibraryDidChange` updates on a background queue.
+    private let state: OSAllocatedUnfairLock<State>
+
+    var revision: Int { state.withLockUnchecked { $0.revision } }
+
+    private override init() {
+        state = OSAllocatedUnfairLock(uncheckedState: State(assets: PHAsset.fetchAssets(with: nil)))
+        super.init()
+        PHPhotoLibrary.shared().register(self)
+    }
+
+    func photoLibraryDidChange(_ change: PHChange) {
+        state.withLockUnchecked { state in
+            guard let details = change.changeDetails(for: state.assets) else { return }
+            state.assets = details.fetchResultAfterChanges
+            let added = details.insertedIndexes?.isEmpty == false
+            let removed = details.removedIndexes?.isEmpty == false
+            if !details.hasIncrementalChanges || added || removed {
+                state.revision += 1
+            }
+        }
     }
 }
 #endif
